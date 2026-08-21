@@ -1,0 +1,241 @@
+"""Commit pipeline, phase two (Algorithm 1 in the paper).
+
+Phase one (the GPU-to-CVM snapshot through the driver-encrypted staged
+path) is torch/DCP territory and lives in storage.py; this module takes
+the already-snapshotted rank-local shard bytes and runs the
+cryptographic half: seal -> digest -> upload -> manifest -> anchored
+append. The invariant it enforces is the paper's atomic commit point:
+
+    a checkpoint exists, for the purposes of recovery, exactly when its
+    manifest is anchored.
+
+Sealed shards uploaded before the append are debris until the receipt
+verifies; on receipt failure this module reports failure and the caller
+retries at the next commit (Algorithm 1's else-branch) -- it never
+retroactively declares the uploaded bytes a checkpoint.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+
+from .anchor import Anchor, CommitRecord, Receipt
+from .crypto import Sealer, check_shard_size
+from .manifest import Manifest, ShardEntry, shard_digest
+from .store import ObjectStore
+
+
+@dataclass(frozen=True)
+class CommitResult:
+    committed: bool
+    step: int
+    manifest_digest_hex: str
+    receipt: Receipt | None
+    manifest_name: str | None
+
+
+def _shard_object_name(job_id: str, incarnation: int, step: int,
+                       index: int) -> str:
+    return f"{job_id}/i{incarnation}/t{step}/shard{index}.sealed"
+
+
+def _manifest_object_name(job_id: str, manifest_digest_hex: str) -> str:
+    # Content-addressed: recovery fetches the manifest BY the digest the
+    # commit record names, so a swapped manifest simply fails the fetch
+    # comparison (Algorithm 2's H(M) != d refusal).
+    return f"{job_id}/manifests/{manifest_digest_hex}.manifest"
+
+
+def commit(sealer: Sealer, store: ObjectStore, anchor: Anchor,
+           step: int, shards: list[bytes],
+           layout: dict | None = None,
+           seal_pool: "SealPool | None" = None) -> CommitResult:
+    """Algorithm 1, phase two. `shards` are the snapshotted plaintext
+    shard byte-strings for this rank set, in shard-index order.
+
+    Pass `seal_pool` (sealpool.SealPool) to seal across worker processes.
+    Threads would be the natural choice and do not work: the AEAD binding
+    holds the GIL, so a thread pool measures 0.98x while processes reach
+    5.07x -- see sealpool.py. Without a pool, sealing is serial, which is
+    correct but an order of magnitude short of the paper's target for a
+    full rank state.
+    """
+    # Refuse an oversized shard before anything is allocated, sealed, or
+    # uploaded. Sealer.seal refuses on its own, and the pool's workers seal
+    # through a Sealer too, but SealPool.seal_all first copies every shard
+    # into a shared-memory block sized to the whole state: discovering the
+    # problem inside a worker would mean asking the kernel for tens of
+    # gigabytes in order to report something knowable from a length.
+    for i, s in enumerate(shards):
+        check_shard_size(step, i, len(s))
+
+    if seal_pool is not None:
+        ciphertexts = seal_pool.seal_all(step, shards)
+    else:
+        ciphertexts = [sealer.seal(step, i, s)
+                       for i, s in enumerate(shards)]
+
+    entries = []
+    for index, c in enumerate(ciphertexts):
+        h = shard_digest(c)                                    # digest line
+        name = _shard_object_name(sealer.job_id, sealer.incarnation,
+                                  step, index)
+        store.put(name, c)                                     # upload line
+        entries.append(ShardEntry(name=name, index=index, size=len(c),
+                                  digest_hex=h.hex()))
+
+    m = Manifest(job_id=sealer.job_id, epoch=sealer.epoch, step=step,
+                 seal_incarnation=sealer.incarnation,
+                 shards=tuple(entries), layout=layout or {})
+    d_hex = m.digest().hex()
+    manifest_name = _manifest_object_name(sealer.job_id, d_hex)
+    store.put(manifest_name, m.canonical_bytes())
+
+    receipt = anchor.append(CommitRecord(manifest_digest_hex=d_hex,
+                                         step=step, epoch=sealer.epoch))
+    if anchor.verify_receipt(receipt):                 # "rho verifies =>
+        return CommitResult(True, step, d_hex, receipt, manifest_name)
+    # else-branch: discard; the caller retries at the next commit.
+    return CommitResult(False, step, d_hex, None, None)
+
+
+# ---------------------------------------------------------------------------
+# Multi-rank commit (two-instance testbed; paper Section 4, "rank 0 assembles
+# the manifest ... and that append is the atomic commit point").
+#
+# The single-rank commit() above builds a manifest from one rank's shards and
+# appends once per call. Across two ranks that would give one anchor append
+# per rank, i.e. 2N ledger records for N global commits, which destroys the
+# atomic single-commit-point of Algorithm 1. The functions below let each rank
+# seal ONLY its own shards, at a DISJOINT global shard-index range so the
+# (step, shard_index) nonce never repeats under the shared incarnation key,
+# and let rank 0 aggregate every rank's fragment into ONE manifest carrying a
+# Merkle root over the whole set, with EXACTLY ONE anchor append.
+#
+# There is no cryptographic collective here: each a3-highgpu-1g is a separate
+# trust domain, so the authenticated shared frontier is the anchor plus the
+# object store. A process-group barrier is a liveness device only, never the
+# source of truth.
+# ---------------------------------------------------------------------------
+
+
+def seal_fragment(sealer: Sealer, store: ObjectStore, step: int,
+                  shards: list[bytes], index_base: int = 0) -> list[ShardEntry]:
+    """Seal and upload one rank's shards at GLOBAL indices
+    ``[index_base, index_base + len(shards))``.
+
+    ``index_base`` is what keeps two ranks that share one incarnation key
+    from colliding on a ``(step, shard_index)`` nonce: rank r is handed the
+    range ``[r*S, (r+1)*S)`` so every global index is used at most once per
+    step. Sealing is serial here on purpose; per-rank sealing throughput is
+    the single-rank RQ1 measurement (bench/cloud_commit.py), not this path.
+    """
+    if index_base < 0:
+        raise ValueError("index_base must be non-negative")
+    entries: list[ShardEntry] = []
+    for local_i, s in enumerate(shards):
+        gidx = index_base + local_i
+        c = sealer.seal(step, gidx, s)
+        name = _shard_object_name(sealer.job_id, sealer.incarnation, step, gidx)
+        store.put(name, c)
+        entries.append(ShardEntry(name=name, index=gidx, size=len(c),
+                                  digest_hex=shard_digest(c).hex()))
+    return entries
+
+
+def _fragment_object_name(job_id: str, step: int, rank: int) -> str:
+    return f"{job_id}/fragments/t{step}/rank{rank}.json"
+
+
+def publish_fragment(store: ObjectStore, job_id: str, step: int, rank: int,
+                     entries: list[ShardEntry]) -> None:
+    """Publish this rank's ShardEntry list so rank 0 can aggregate it. The
+    payload is metadata only (names, indices, sizes, digests); the sealed
+    bytes are already in the store."""
+    payload = json.dumps(
+        [{"name": e.name, "index": e.index, "size": e.size,
+          "digest": e.digest_hex} for e in entries],
+        sort_keys=True, separators=(",", ":")).encode("utf-8")
+    store.put(_fragment_object_name(job_id, step, rank), payload)
+
+
+def read_fragment(store: ObjectStore, job_id: str, step: int,
+                  rank: int) -> list[ShardEntry]:
+    """Read one rank's published fragment. Raises KeyError if absent."""
+    raw = store.get(_fragment_object_name(job_id, step, rank))
+    return [ShardEntry(name=o["name"], index=o["index"], size=o["size"],
+                       digest_hex=o["digest"])
+            for o in json.loads(raw.decode("utf-8"))]
+
+
+def read_all_fragments(store: ObjectStore, job_id: str, step: int,
+                       world_size: int) -> list[ShardEntry]:
+    """Concatenate every rank's fragment for this step, in rank order."""
+    out: list[ShardEntry] = []
+    for r in range(world_size):
+        out.extend(read_fragment(store, job_id, step, r))
+    return out
+
+
+def aggregate_and_commit(store: ObjectStore, anchor: Anchor, *, job_id: str,
+                         epoch: int, step: int, seal_incarnation: int,
+                         entries: list[ShardEntry],
+                         layout: dict | None = None) -> CommitResult:
+    """Rank 0 only: build ONE manifest over every rank's shard entries and
+    perform EXACTLY ONE anchor append (the atomic commit point).
+
+    Refuses a duplicate global shard index outright: two shards at the same
+    ``(step, index)`` would have been sealed under the same ``(key, nonce)``
+    pair, the misuse the incarnation key schedule exists to prevent. The
+    Merkle root the manifest carries is over the ciphertext digests of the
+    whole cross-rank set, so removing or foreign-substituting any rank's
+    shards changes the anchored digest and is refused at recovery.
+    """
+    indices = [e.index for e in entries]
+    if len(set(indices)) != len(indices):
+        raise ValueError(
+            "duplicate global shard index in the aggregated set: a "
+            "(step, shard_index) nonce would repeat under the shared "
+            "incarnation key. Assign each rank a disjoint index_base.")
+    ordered = tuple(sorted(entries, key=lambda e: e.index))
+    m = Manifest(job_id=job_id, epoch=epoch, step=step,
+                 seal_incarnation=seal_incarnation, shards=ordered,
+                 layout=layout or {})
+    d_hex = m.digest().hex()
+    manifest_name = _manifest_object_name(job_id, d_hex)
+    store.put(manifest_name, m.canonical_bytes())
+    receipt = anchor.append(CommitRecord(manifest_digest_hex=d_hex,
+                                         step=step, epoch=epoch))
+    if anchor.verify_receipt(receipt):
+        return CommitResult(True, step, d_hex, receipt, manifest_name)
+    return CommitResult(False, step, d_hex, None, None)
+
+
+def commit_global(sealer: Sealer, store: ObjectStore, anchor: Anchor, *,
+                  step: int, shards: list[bytes], rank: int, world_size: int,
+                  index_base: int, layout: dict | None = None,
+                  barrier=lambda: None) -> CommitResult | None:
+    """One global commit across ``world_size`` ranks.
+
+    Every rank seals its own ``shards`` at ``[index_base, index_base+len)``
+    and publishes its fragment; a liveness ``barrier`` then lets rank 0
+    aggregate all fragments into ONE manifest and append ONCE. Returns the
+    CommitResult on rank 0 and None on every other rank, for only rank 0
+    holds the commit point. ``barrier`` is ``dist.barrier`` in the two-VM
+    driver and a no-op when a single-process caller has already published
+    every rank's fragment.
+    """
+    entries = seal_fragment(sealer, store, step, shards, index_base=index_base)
+    publish_fragment(store, sealer.job_id, step, rank, entries)
+    barrier()
+    result: CommitResult | None = None
+    if rank == 0:
+        all_entries = read_all_fragments(store, sealer.job_id, step,
+                                         world_size)
+        result = aggregate_and_commit(
+            store, anchor, job_id=sealer.job_id, epoch=sealer.epoch, step=step,
+            seal_incarnation=sealer.incarnation, entries=all_entries,
+            layout=layout)
+    barrier()
+    return result

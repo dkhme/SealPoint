@@ -1,0 +1,141 @@
+{
+  "what_this_is": "the GPU half of the admission evidence Section 5 specifies, verified against NVIDIA's published reference values on this instance. Produced by scripts/provision/64_gpu_attestation.py.",
+  "claim_boundary_read_this_first": {
+    "gpu_half_verified": true,
+    "tdx_half_verified": false,
+    "why_they_differ": "the GPU verifier checks NVIDIA's published reference integrity manifests, both certificate chains, and revocation, so a success means a third party's reference values were checked. The TDX quote attestation.py reads is genuine and bound to a fresh challenge but its Intel signature is NOT validated, because that needs PCS collateral this artifact does not fetch. Do not average the two or describe them with one word.",
+    "halves_are_not_bound": "obtaining both is not binding them, which is what the admission predicate requires. The control plane still evaluates its predicate over a mock, so establishment stays a FLOOR with respect to admission, now by choice of implementation rather than absence of platform support.",
+    "authorizes_no_key_release": "Cloud KMS release remains authorized by IAM, per keyrelease.py and the D4 row of docs/claim_evidence.md. Nothing here makes the release attested.",
+    "uncached": "verification fetches reference manifests over the network, so every figure here is the UNCACHED path"
+  },
+  "provenance": {
+    "timestamp_utc": "2026-08-08T08:48:18Z",
+    "hostname": "sealpoint-w0.us-central1-a.c.PROJECT_ID.internal",
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-1021-gcp-x86_64-with-glibc2.39",
+    "euid": 1001,
+    "euid_note": "the GPU verifier does not need root, unlike the TDX quote, whose configfs-tsm report directory does"
+  },
+  "verifier_environment": {
+    "python": {
+      "argv": [
+        "python3",
+        "-c",
+        "import sys; print(sys.version)"
+      ],
+      "rc": 0,
+      "stdout": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]\n",
+      "stderr": ""
+    },
+    "sdk_importable": {
+      "argv": [
+        "python3",
+        "-c",
+        "import nv_attestation_sdk; print(nv_attestation_sdk.__file__)"
+      ],
+      "rc": 0,
+      "stdout": "/home/hungdang/venvgpu/lib/python3.12/site-packages/nv_attestation_sdk/__init__.py\n",
+      "stderr": ""
+    },
+    "local_verifier_importable": {
+      "argv": [
+        "python3",
+        "-c",
+        "import verifier; print(verifier.__file__)"
+      ],
+      "rc": 0,
+      "stdout": "None\n",
+      "stderr": ""
+    },
+    "nvidia_smi_present": true,
+    "cc_admin_help": {
+      "argv": [
+        "python3",
+        "-m",
+        "verifier.cc_admin",
+        "--help"
+      ],
+      "rc": 0,
+      "stdout": "usage: cc_admin.py [-h] [-v] [--test_no_gpu] [--driver_rim DRIVER_RIM]\n                   [--vbios_rim VBIOS_RIM] [--user_mode] [--allow_hold_cert]\n                   [--service_key SERVICE_KEY] [--nonce NONCE]\n                   [--rim_root_cert RIM_ROOT_CERT]\n                   [--rim_service_url RIM_SERVICE_URL] [--ocsp_url OCSP_URL]\n                   [--ocsp_nonce_disabled] [--claims_version {2.0,3.0}]\n\noptions:\n  -h, --help            show this help message and exit\n  -v, --verbose         Print more detailed output.\n  --test_no_gpu         If there is no gpu and we need to test the verifier,\n                        then no nvml apis will be available so, the verifier\n                        will use a hardcoded gpu info.\n  --driver_rim DRIVER_RIM\n                        The path to the driver RIM.\n  --vbios_rim VBIOS_RIM\n                        The path to the VBIOS RIM.\n  --user_mode           Runs the gpu attestation in user mode.\n  --allow_hold_cert     If the user wants to continue the attestation in case\n                        of the OCSP revocation status of the certificate in\n                        the RIM files is 'certificate_hold'.\n  --service_key SERVICE_KEY\n                        Service key which is used to auth remote service calls\n                        to attestation services\n  --nonce NONCE         Nonce (32 Bytes) represented in Hex String format used\n                        for Attestation Report\n  --rim_root_cert RIM_ROOT_CERT\n                        The path to the root cert to be used for the cert\n                        chain verification of the driver and vbios rim\n                        certificate chain.\n  --rim_service_url RIM_SERVICE_URL\n                        If the user wants to override the RIM service base url\n                        and provide their own url, then can do so by passing\n                        it as a command line argument.\n  --ocsp_url OCSP_URL   If the user wants to override the OCSP service url and\n                        provide their own url, then can do so by passing it as\n                        a command line argument.\n  --ocsp_nonce_disabled\n                        Disable using a nonce when calling OCSP\n  --claims_version {2.0,3.0}\n                        The version of the claims(Can be 2.0 or 3.0)\n",
+      "stderr": "/home/hungdang/venvgpu/lib/python3.12/site-packages/verifier/cc_admin.py:98: DeprecationWarning: nv-local-gpu-verifier is deprecated and will reach end of support on September 15, 2026. Please migrate to the C++ SDK: https://github.com/NVIDIA/attestation-sdk\nMigration guide: https://docs.nvidia.com/attestation/attestation-client-tools-sdk/latest/migration_guide.html\n  _print_deprecation_warning()\n"
+    },
+    "cc_admin_available": true,
+    "cc_state_not_evidence": {
+      "argv": [
+        "nvidia-smi",
+        "conf-compute",
+        "-f"
+      ],
+      "rc": 0,
+      "stdout": "CC status: ON\n",
+      "stderr": ""
+    },
+    "cc_ready_state_not_evidence": {
+      "argv": [
+        "nvidia-smi",
+        "conf-compute",
+        "-grs"
+      ],
+      "rc": 0,
+      "stdout": "\nConfidential Compute GPUs Ready state: ready\n\n",
+      "stderr": ""
+    }
+  },
+  "timing": {
+    "available": true,
+    "succeeded": true,
+    "n": 3,
+    "mean_ms": 1522.7,
+    "stdev_ms": 35.0,
+    "min_ms": 1501.4,
+    "max_ms": 1563.1,
+    "all_golden_matched": true,
+    "all_revocation_checked": true,
+    "uncached": true,
+    "verdicts": [
+      {
+        "succeeded": true,
+        "elapsed_ms": 1563.1,
+        "challenge_hex_prefix": "aa88f3eeb7625912",
+        "challenge_bytes": 32,
+        "golden_measurements_matched": true,
+        "revocation_checked": true,
+        "rc": 0,
+        "verdict_tail": "96.00.d9.00.01\n\t\tAttestation report signature verification successful.\n\t\tAttestation report verification successful.\n\tAuthenticating the RIMs.\n\t\tAuthenticating Driver RIM\n\t\t\tFetching the driver RIM from the RIM service.\n\t\t\tRIM Schema validation passed.\n\t\t\tdriver RIM certificate chain verification successful.\n\t\t\tThe certificate chain revocation status verification successful.\n\t\t\tdriver RIM signature verification successful.\n\t\t\tDriver RIM verification successful\n\t\tAuthenticating VBIOS RIM.\n\t\t\tFetching the VBIOS RIM from the RIM service.\n\t\t\tRIM Schema validation passed.\n\t\t\tvbios RIM certificate chain verification successful.\n\t\t\tThe certificate chain revocation status verification successful.\n\t\t\tvbios RIM signature verification successful.\n\t\t\tVBIOS RIM verification successful\n\tComparing measurements (runtime vs golden)\n\t\t\tThe runtime measurements are matching with the golden measurements.                            \n\t\tGPU is in expected state.\n\tGPU 0 with UUID GPU-ad06bf56-9b02-5773-c669-fb8f88b7a67b verified successfully.\n\tGPU Ready State is already READY\nGPU Attestation is Successful.\n/home/hungdang/venvgpu/lib/python3.12/site-packages/verifier/cc_admin.py:98: DeprecationWarning: nv-local-gpu-verifier is deprecated and will reach end of support on September 15, 2026. Please migrate to the C++ SDK: https://github.com/NVIDIA/attestation-sdk\nMigration guide: https://docs.nvidia.com/attestation/attestation-client-tools-sdk/latest/migration_guide.html\n  _print_deprecation_warning()\n",
+        "uncached": true,
+        "uncached_note": "verification fetches published reference integrity manifests over the network, so this is the UNCACHED path and a caching deployment pays less",
+        "third_party_verified": true,
+        "claim_boundary": "verified against NVIDIA's published reference values. This is STRONGER evidence than the TDX quote attestation.py records, which is genuine but unverified. It is NOT a binding of the two halves, and it authorizes no key release: Cloud KMS release remains IAM-authorized, per keyrelease.py."
+      },
+      {
+        "succeeded": true,
+        "elapsed_ms": 1501.4,
+        "challenge_hex_prefix": "2f20059031d3929e",
+        "challenge_bytes": 32,
+        "golden_measurements_matched": true,
+        "revocation_checked": true,
+        "rc": 0,
+        "verdict_tail": "96.00.d9.00.01\n\t\tAttestation report signature verification successful.\n\t\tAttestation report verification successful.\n\tAuthenticating the RIMs.\n\t\tAuthenticating Driver RIM\n\t\t\tFetching the driver RIM from the RIM service.\n\t\t\tRIM Schema validation passed.\n\t\t\tdriver RIM certificate chain verification successful.\n\t\t\tThe certificate chain revocation status verification successful.\n\t\t\tdriver RIM signature verification successful.\n\t\t\tDriver RIM verification successful\n\t\tAuthenticating VBIOS RIM.\n\t\t\tFetching the VBIOS RIM from the RIM service.\n\t\t\tRIM Schema validation passed.\n\t\t\tvbios RIM certificate chain verification successful.\n\t\t\tThe certificate chain revocation status verification successful.\n\t\t\tvbios RIM signature verification successful.\n\t\t\tVBIOS RIM verification successful\n\tComparing measurements (runtime vs golden)\n\t\t\tThe runtime measurements are matching with the golden measurements.                            \n\t\tGPU is in expected state.\n\tGPU 0 with UUID GPU-ad06bf56-9b02-5773-c669-fb8f88b7a67b verified successfully.\n\tGPU Ready State is already READY\nGPU Attestation is Successful.\n/home/hungdang/venvgpu/lib/python3.12/site-packages/verifier/cc_admin.py:98: DeprecationWarning: nv-local-gpu-verifier is deprecated and will reach end of support on September 15, 2026. Please migrate to the C++ SDK: https://github.com/NVIDIA/attestation-sdk\nMigration guide: https://docs.nvidia.com/attestation/attestation-client-tools-sdk/latest/migration_guide.html\n  _print_deprecation_warning()\n",
+        "uncached": true,
+        "uncached_note": "verification fetches published reference integrity manifests over the network, so this is the UNCACHED path and a caching deployment pays less",
+        "third_party_verified": true,
+        "claim_boundary": "verified against NVIDIA's published reference values. This is STRONGER evidence than the TDX quote attestation.py records, which is genuine but unverified. It is NOT a binding of the two halves, and it authorizes no key release: Cloud KMS release remains IAM-authorized, per keyrelease.py."
+      },
+      {
+        "succeeded": true,
+        "elapsed_ms": 1503.6,
+        "challenge_hex_prefix": "4be4f4f91645083f",
+        "challenge_bytes": 32,
+        "golden_measurements_matched": true,
+        "revocation_checked": true,
+        "rc": 0,
+        "verdict_tail": "96.00.d9.00.01\n\t\tAttestation report signature verification successful.\n\t\tAttestation report verification successful.\n\tAuthenticating the RIMs.\n\t\tAuthenticating Driver RIM\n\t\t\tFetching the driver RIM from the RIM service.\n\t\t\tRIM Schema validation passed.\n\t\t\tdriver RIM certificate chain verification successful.\n\t\t\tThe certificate chain revocation status verification successful.\n\t\t\tdriver RIM signature verification successful.\n\t\t\tDriver RIM verification successful\n\t\tAuthenticating VBIOS RIM.\n\t\t\tFetching the VBIOS RIM from the RIM service.\n\t\t\tRIM Schema validation passed.\n\t\t\tvbios RIM certificate chain verification successful.\n\t\t\tThe certificate chain revocation status verification successful.\n\t\t\tvbios RIM signature verification successful.\n\t\t\tVBIOS RIM verification successful\n\tComparing measurements (runtime vs golden)\n\t\t\tThe runtime measurements are matching with the golden measurements.                            \n\t\tGPU is in expected state.\n\tGPU 0 with UUID GPU-ad06bf56-9b02-5773-c669-fb8f88b7a67b verified successfully.\n\tGPU Ready State is already READY\nGPU Attestation is Successful.\n/home/hungdang/venvgpu/lib/python3.12/site-packages/verifier/cc_admin.py:98: DeprecationWarning: nv-local-gpu-verifier is deprecated and will reach end of support on September 15, 2026. Please migrate to the C++ SDK: https://github.com/NVIDIA/attestation-sdk\nMigration guide: https://docs.nvidia.com/attestation/attestation-client-tools-sdk/latest/migration_guide.html\n  _print_deprecation_warning()\n",
+        "uncached": true,
+        "uncached_note": "verification fetches published reference integrity manifests over the network, so this is the UNCACHED path and a caching deployment pays less",
+        "third_party_verified": true,
+        "claim_boundary": "verified against NVIDIA's published reference values. This is STRONGER evidence than the TDX quote attestation.py records, which is genuine but unverified. It is NOT a binding of the two halves, and it authorizes no key release: Cloud KMS release remains IAM-authorized, per keyrelease.py."
+      }
+    ]
+  },
+  "conclusion": "GPU attestation SUCCEEDS on this instance: 1522.7 ms mean over 3 runs with a fresh challenge each, golden measurements matched=True, revocation checked=True. Uncached path."
+}

@@ -1,0 +1,211 @@
+{
+  "what_this_is": "P6 key release: Cloud KMS custody of the job key K_J, measured on two Intel TDX confidential VMs, plus the genuine hardware measurement each one reports. Produced 2026-07-30 on project PROJECT_ID.",
+  "the_claim_boundary_read_this_first": {
+    "attested": false,
+    "what_is_real": "K_J exists only as Cloud KMS ciphertext until a principal Cloud KMS accepts unwraps it; the unwrap is bound to the job by additional authenticated data; released material is checked against a pinned sha256(K_J); two distinct principals on two distinct instances each released it and one was refused at the IAM layer with granted=false in the Data Access log.",
+    "what_is_absent": "Any binding from the principal to measured code. The principals are ordinary service accounts authorized by IAM. Option C, per docs/HANDOFF_p6.md. No claim of the form 'K_J is released only to an attested domain' is supported by this file.",
+    "hardware_measurement_wording": "a genuine hardware measurement, recorded but not third-party verified: the TDX quote signature was not checked against Intel PCS collateral. The word 'attested' is wrong for these digests."
+  },
+  "infrastructure": {
+    "project": "PROJECT_ID",
+    "kms_key": "projects/PROJECT_ID/locations/us-central1/keyRings/sealpoint-p6/cryptoKeys/job-kek",
+    "kms_protection_level": "SOFTWARE",
+    "role_granted": "roles/cloudkms.cryptoKeyDecrypter",
+    "role_note": "decrypter only, not cryptoKeyEncrypterDecrypter: a worker unwraps K_J and has no reason to be able to wrap one",
+    "machine_type": "c3-standard-4",
+    "confidential_instance_type": "TDX",
+    "image": "ubuntu-2404-lts-amd64",
+    "zone": "us-central1-a",
+    "aad": "sealpoint-p6 (the job id)",
+    "pinned_key_digest": "c292ef3340344dd759fc5a5cd0bb3666a06eaf13e41ac294dec332a9c7619b8a"
+  },
+  "workers": {
+    "a": {
+      "instance_name": "sealpoint-p6-a",
+      "instance_id": "4677911518061694063",
+      "zone": "us-central1-a",
+      "principal": "sealpoint-worker-a@PROJECT_ID.iam.gserviceaccount.com",
+      "attested": false,
+      "outcome": "released",
+      "released_key_digest": "c292ef3340344dd759fc5a5cd0bb3666a06eaf13e41ac294dec332a9c7619b8a",
+      "key_digest_matches_pin": true,
+      "challenge": "46a8bcf11ab89d9a4b6bdc78731f813a00ffccc4bd127fb8f40d3c74893d3ac1",
+      "key_release_cold_ms": 296.2780719999927,
+      "key_release_warm": {
+        "n": 19,
+        "mean_ms": 116.33073084210821,
+        "median_ms": 115.15095000000031,
+        "min_ms": 83.91605700001037,
+        "max_ms": 150.1291330000072,
+        "p95_ms": 150.1291330000072
+      },
+      "key_release_all": {
+        "n": 20,
+        "mean_ms": 125.32809790000243,
+        "median_ms": 115.59128999999757,
+        "min_ms": 83.91605700001037,
+        "max_ms": 296.2780719999927,
+        "p95_ms": 296.2780719999927
+      },
+      "attestation": {
+        "available": true,
+        "measurement_digest": "7a577f72b475d659fea4d494f4f1ce5c57059ce6d86f1e541aa5ace0294cfced",
+        "mrtd": "c1ee9c16e3afc506cfe042c5b846a368528f3b37618eafb27469bc114cf914e9222c91618470e7f2b28ac360968270a5",
+        "rtmr": [
+          "5fd7656f41c799704e8152fbfb91e187fed35c4f7e810cf775d509bfe27ccfbce9dcd9bb1aa1b4886305773e4c174a20",
+          "e7045a01d8b598002f6e75546fdc26471c83a487a3205a5cf4e65c6da630d47032e0c2633f60d03f9331c4c24a80704a",
+          "6312d0a4b58c0bb46810ff77fa2fe27334e777b873c1492b556c5d089ff1503380b1a5e1b960377d0f2141b40915ea78",
+          "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "quote_bytes": 8000,
+        "quote_version": 4,
+        "tee_type": "0x81",
+        "elapsed_ms": 79.47013000000425,
+        "verified": false
+      },
+      "admission_record": {
+        "type": "admission",
+        "job_id": "sealpoint-p6",
+        "membership": [
+          "sealpoint-p6-a"
+        ],
+        "attestation_digests": [
+          "7a577f72b475d659fea4d494f4f1ce5c57059ce6d86f1e541aa5ace0294cfced"
+        ],
+        "epoch": 1,
+        "challenge": "46a8bcf11ab89d9a4b6bdc78731f813a00ffccc4bd127fb8f40d3c74893d3ac1"
+      }
+    },
+    "b": {
+      "instance_name": "sealpoint-p6-b",
+      "instance_id": "3641252759522937955",
+      "zone": "us-central1-a",
+      "principal": "sealpoint-worker-b@PROJECT_ID.iam.gserviceaccount.com",
+      "attested": false,
+      "outcome": "released",
+      "released_key_digest": "c292ef3340344dd759fc5a5cd0bb3666a06eaf13e41ac294dec332a9c7619b8a",
+      "key_digest_matches_pin": true,
+      "challenge": "1a2e137445c28e8677b1b04290cc70215bde0a5327f499f94c7b781246485eb0",
+      "key_release_cold_ms": 315.5028149999879,
+      "key_release_warm": {
+        "n": 19,
+        "mean_ms": 106.92028189473709,
+        "median_ms": 110.54373300000009,
+        "min_ms": 58.36597100000063,
+        "max_ms": 178.03343900000357,
+        "p95_ms": 178.03343900000357
+      },
+      "key_release_all": {
+        "n": 20,
+        "mean_ms": 117.34940854999962,
+        "median_ms": 111.44443349999733,
+        "min_ms": 58.36597100000063,
+        "max_ms": 315.5028149999879,
+        "p95_ms": 315.5028149999879
+      },
+      "attestation": {
+        "available": true,
+        "measurement_digest": "7a577f72b475d659fea4d494f4f1ce5c57059ce6d86f1e541aa5ace0294cfced",
+        "mrtd": "c1ee9c16e3afc506cfe042c5b846a368528f3b37618eafb27469bc114cf914e9222c91618470e7f2b28ac360968270a5",
+        "rtmr": [
+          "5fd7656f41c799704e8152fbfb91e187fed35c4f7e810cf775d509bfe27ccfbce9dcd9bb1aa1b4886305773e4c174a20",
+          "e7045a01d8b598002f6e75546fdc26471c83a487a3205a5cf4e65c6da630d47032e0c2633f60d03f9331c4c24a80704a",
+          "6312d0a4b58c0bb46810ff77fa2fe27334e777b873c1492b556c5d089ff1503380b1a5e1b960377d0f2141b40915ea78",
+          "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "quote_bytes": 8000,
+        "quote_version": 4,
+        "tee_type": "0x81",
+        "elapsed_ms": 79.27620499999932,
+        "verified": false
+      },
+      "admission_record": {
+        "type": "admission",
+        "job_id": "sealpoint-p6",
+        "membership": [
+          "sealpoint-p6-b"
+        ],
+        "attestation_digests": [
+          "7a577f72b475d659fea4d494f4f1ce5c57059ce6d86f1e541aa5ace0294cfced"
+        ],
+        "epoch": 1,
+        "challenge": "1a2e137445c28e8677b1b04290cc70215bde0a5327f499f94c7b781246485eb0"
+      }
+    }
+  },
+  "two_principals_released_the_same_key": {
+    "distinct_principals": true,
+    "distinct_instance_ids": true,
+    "same_key_released": true,
+    "both_matched_the_pin": true,
+    "both_attested": false
+  },
+  "negative_control_iam_layer_refusal": {
+    "how": "the cryptoKeyDecrypter binding for sealpoint-worker-b was removed at the key, then the same release was rerun on the same instance with no other change",
+    "principal": "sealpoint-worker-b@PROJECT_ID.iam.gserviceaccount.com",
+    "outcome": "refused",
+    "expected_outcome": "refused",
+    "self_checked": true,
+    "error_class": "KeyReleaseRefused",
+    "no_key_material_returned": true,
+    "no_admission_record_produced": true,
+    "audit_evidence": {
+      "logName": "projects/PROJECT_ID/logs/cloudaudit.googleapis.com%2Fdata_access",
+      "timestamp": "2026-07-30T11:21:22.934411225Z",
+      "resourceName": "projects/PROJECT_ID/locations/us-central1/keyRings/sealpoint-p6/cryptoKeys/job-kek",
+      "methodName": "Decrypt",
+      "granted": false,
+      "permission": "cloudkms.cryptoKeyVersions.useToDecrypt",
+      "status_code": 7,
+      "status_message": "Permission 'cloudkms.cryptoKeyVersions.useToDecrypt' denied on resource 'projects/PROJECT_ID/locations/us-central1/keyRings/sealpoint-p6/cryptoKeys/job-kek' (or it may not exist).",
+      "callerIp": "REDACTED"
+    },
+    "what_it_is_not": "an attestation refusal. This is IAM refusing a principal, which is the only refusal that leaves audit evidence on this platform: workload identity pool attribute-condition refusals are not logged."
+  },
+  "audit_log_summary": {
+    "filter": "protoPayload.methodName=\"Decrypt\" AND protoPayload.serviceName=\"cloudkms.googleapis.com\"",
+    "note": "Decrypt is a DATA_READ operation and Data Access logs are off by default; they were enabled before any decrypt was issued, and the project IAM policy was restored afterwards",
+    "by_principal": [
+      {
+        "principal": "sealpoint-worker-a@PROJECT_ID.iam.gserviceaccount.com",
+        "granted": true,
+        "status_code": 0,
+        "count": 20
+      },
+      {
+        "principal": "sealpoint-worker-b@PROJECT_ID.iam.gserviceaccount.com",
+        "granted": false,
+        "status_code": 7,
+        "count": 1
+      },
+      {
+        "principal": "sealpoint-worker-b@PROJECT_ID.iam.gserviceaccount.com",
+        "granted": true,
+        "status_code": 0,
+        "count": 27
+      },
+      {
+        "principal": "support@optimex.xyz",
+        "granted": true,
+        "status_code": 0,
+        "count": 1
+      },
+      {
+        "principal": "support@optimex.xyz",
+        "granted": true,
+        "status_code": 3,
+        "count": 1
+      }
+    ],
+    "two_refusal_layers_are_distinguishable": "an IAM refusal appears as granted=false with status 7 PERMISSION_DENIED, while a wrong additional-authenticated-data value appears as granted=true with status 3 INVALID_ARGUMENT, that is, authorized but cryptographically refused. Counting only granted=false would miss the second."
+  },
+  "findings": {
+    "FINDING-2_iam_revocation_is_not_prompt": "removing the decrypter binding did not take effect immediately: six consecutive release attempts from the revoked principal still succeeded before the seventh was refused, spanning roughly four minutes of wall clock. IAM revocation is therefore not a prompt eviction mechanism, which supports the design decision that eviction is enforced by advancing the epoch and deriving a new incarnation key rather than by revoking key access.",
+    "FINDING-3_the_measurement_does_not_identify_an_instance": "MRTD and all four RTMRs were byte-identical on the two instances, so the measurement digest was identical too. That is correct behaviour, since the two VMs run the same image and firmware, but it means the digest identifies a software stack and NOT a worker. Instance identity in AdmissionRecord comes from the membership tuple; the digest must not be read as a per-worker identifier."
+  },
+  "not_measured": {
+    "readmission_drill_fields": "bench/readmission.py reports attestation_ms and key_release_ms as None. The measured values for both now exist in this file, but wiring them into a readmission_drill run needs the live anchor, which is the final gated two-instance experiment and was not run here.",
+    "quote_signature_verification": "not performed; needs Intel PCS collateral",
+    "gpu_numbers": "none. These are c3-standard-4 instances standing in for the a3-highgpu-1g workers on the key-release path only."
+  }
+}

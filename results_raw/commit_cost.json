@@ -1,0 +1,87 @@
+{
+  "config": {
+    "total_mib": 64,
+    "shard_count": 8,
+    "per_shard_bytes": 8388608,
+    "reps": 5
+  },
+  "provenance": {
+    "sealpoint_version": "0.1.0",
+    "git_commit": "7534c5f",
+    "timestamp_utc": "2026-07-28T10:13:12Z",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+    "cpu_count": 16
+  },
+  "caveats": [
+    "Phase-one GPU-to-CVM snapshot NOT measured here (needs the real confidential a3-highgpu-1g instance).",
+    "Cloud Storage upload NOT measured here (needs a real bucket and the instance's 25 Gbps interface).",
+    "Anchor timing is a LOCAL FILE TEST DOUBLE, not CCF/Nimble on n2d SEV-SNP; it is a lower bound and must never be reported as the anchor latency the paper claims."
+  ],
+  "timings": [
+    {
+      "label": "seal AES-256-GCM-SIV",
+      "reps": 5,
+      "mean_ms": 125.93505999993795,
+      "stdev_ms": 3.5380639772087044,
+      "min_ms": 120.92300000040268,
+      "max_ms": 128.82079999963025,
+      "throughput_mib_s": 508.19843179517704
+    },
+    {
+      "label": "seal AES-256-GCM (ablation)",
+      "reps": 5,
+      "mean_ms": 32.77618000010989,
+      "stdev_ms": 2.900440029764077,
+      "min_ms": 29.03520000018034,
+      "max_ms": 36.627499999667634,
+      "throughput_mib_s": 1952.6375556817613
+    },
+    {
+      "label": "unseal AES-256-GCM-SIV",
+      "reps": 5,
+      "mean_ms": 129.3297199998051,
+      "stdev_ms": 3.9765881932774283,
+      "min_ms": 125.56599999970786,
+      "max_ms": 135.14860000032058,
+      "throughput_mib_s": 494.85918627285713
+    },
+    {
+      "label": "shard digests (SHA-256)",
+      "reps": 5,
+      "mean_ms": 16.183560000172292,
+      "stdev_ms": 0.5130846741095194,
+      "min_ms": 15.275700000529469,
+      "max_ms": 16.49679999991349,
+      "throughput_mib_s": 3954.6305015286284
+    },
+    {
+      "label": "merkle root",
+      "reps": 5,
+      "mean_ms": 0.009780000254977494,
+      "stdev_ms": 0.005151407589413265,
+      "min_ms": 0.006600000233447645,
+      "max_ms": 0.01880000036180718,
+      "throughput_mib_s": null
+    },
+    {
+      "label": "manifest build + H(M)",
+      "reps": 5,
+      "mean_ms": 0.032619999728922267,
+      "stdev_ms": 0.023578740455484155,
+      "min_ms": 0.01959999917744426,
+      "max_ms": 0.07449999975506216,
+      "throughput_mib_s": null
+    },
+    {
+      "label": "anchor append + verify (LOCAL DOUBLE)",
+      "reps": 5,
+      "mean_ms": 9.237579999899026,
+      "stdev_ms": 0.6659221103130398,
+      "min_ms": 8.11359999988781,
+      "max_ms": 9.683700000095996,
+      "throughput_mib_s": null
+    }
+  ]
+}

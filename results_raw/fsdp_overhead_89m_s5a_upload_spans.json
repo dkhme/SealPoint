@@ -1,0 +1,171 @@
+{
+ "_caveats": [
+  "A span understates a serial upload by the first object's own duration; span_s_corrected adds one object's mean back.",
+  "A span is wall-clock at the store and includes any other traffic competing for the link.",
+  "A span is the digest-and-upload loop only. Phase two also contains sealing, which happens before the first object exists, so phase two minus the corrected span is the sealing and digest cost."
+ ],
+ "_method": "Object creation timestamps. One span per commit for both arms, where the harness records one sample per commit for the plaintext arm and one sample per ARM for the sealed arm. Validated on the 1.5b run: the plain arm's spans reproduced the harness's per-future durations to 0.2 s on the mean.",
+ "arms": {
+  "dcp_plain_async": {
+   "commits": [
+    {
+     "bytes": 1075788078,
+     "first": "2026-08-08T10:56:48+00:00",
+     "first_object_bytes": 169502,
+     "gib": 1.0019057225435972,
+     "last": "2026-08-08T10:56:58+00:00",
+     "mib_per_s": 102.59514598846435,
+     "objects": 2,
+     "span_s": 10.0,
+     "step": 1000
+    },
+    {
+     "bytes": 1075788078,
+     "first": "2026-08-08T10:57:33+00:00",
+     "first_object_bytes": 169502,
+     "gib": 1.0019057225435972,
+     "last": "2026-08-08T10:57:43+00:00",
+     "mib_per_s": 102.59514598846435,
+     "objects": 2,
+     "span_s": 10.0,
+     "step": 2000
+    },
+    {
+     "bytes": 1075788078,
+     "first": "2026-08-08T10:58:18+00:00",
+     "first_object_bytes": 169502,
+     "gib": 1.0019057225435972,
+     "last": "2026-08-08T10:58:27+00:00",
+     "mib_per_s": 113.99460665384929,
+     "objects": 2,
+     "span_s": 9.0,
+     "step": 3000
+    },
+    {
+     "bytes": 1075788078,
+     "first": "2026-08-08T10:59:03+00:00",
+     "first_object_bytes": 169502,
+     "gib": 1.0019057225435972,
+     "last": "2026-08-08T10:59:12+00:00",
+     "mib_per_s": 113.99460665384929,
+     "objects": 2,
+     "span_s": 9.0,
+     "step": 4000
+    },
+    {
+     "bytes": 1075788078,
+     "first": "2026-08-08T10:59:48+00:00",
+     "first_object_bytes": 169502,
+     "gib": 1.0019057225435972,
+     "last": "2026-08-08T10:59:57+00:00",
+     "mib_per_s": 113.99460665384929,
+     "objects": 2,
+     "span_s": 9.0,
+     "step": 5000
+    }
+   ],
+   "summary": {
+    "_corrected_note": "span plus the first object's own upload duration, estimated as its share of the bytes at the observed rate, because the first stamp lands only after that object has uploaded",
+    "_gap_note": "measured interval between commits, which is the denominator the overhead model needs and is longer than the nominal step count times the uncontended step",
+    "commit_start_gap_s": [
+     45.0,
+     45.0,
+     45.0,
+     45.0
+    ],
+    "first_object_share": 0.00015756077192742416,
+    "gib_per_commit": 1.0019057225435972,
+    "mib_per_s_mean": 109.14377232815356,
+    "n_commits": 5,
+    "n_spans_nonzero": 5,
+    "objects_per_commit": 2,
+    "span_s_corrected": 9.40148107125612,
+    "span_s_max": 10.0,
+    "span_s_mean": 9.4,
+    "span_s_min": 9.0,
+    "span_s_sd": 0.5477225575051661
+   }
+  },
+  "sealpoint_async": {
+   "commits": [
+    {
+     "bytes": 1075788120,
+     "first": "2026-08-08T11:00:49+00:00",
+     "first_object_bytes": 169512,
+     "gib": 1.0019057616591454,
+     "last": "2026-08-08T11:00:58+00:00",
+     "mib_per_s": 113.99461110432942,
+     "objects": 3,
+     "span_s": 9.0,
+     "step": 1000
+    },
+    {
+     "bytes": 1075788120,
+     "first": "2026-08-08T11:01:37+00:00",
+     "first_object_bytes": 169512,
+     "gib": 1.0019057616591454,
+     "last": "2026-08-08T11:01:45+00:00",
+     "mib_per_s": 128.2439374923706,
+     "objects": 3,
+     "span_s": 8.0,
+     "step": 2000
+    },
+    {
+     "bytes": 1075788120,
+     "first": "2026-08-08T11:02:25+00:00",
+     "first_object_bytes": 169512,
+     "gib": 1.0019057616591454,
+     "last": "2026-08-08T11:02:33+00:00",
+     "mib_per_s": 128.2439374923706,
+     "objects": 3,
+     "span_s": 8.0,
+     "step": 3000
+    },
+    {
+     "bytes": 1075788120,
+     "first": "2026-08-08T11:03:12+00:00",
+     "first_object_bytes": 169512,
+     "gib": 1.0019057616591454,
+     "last": "2026-08-08T11:03:21+00:00",
+     "mib_per_s": 113.99461110432942,
+     "objects": 3,
+     "span_s": 9.0,
+     "step": 4000
+    },
+    {
+     "bytes": 1075788120,
+     "first": "2026-08-08T11:03:59+00:00",
+     "first_object_bytes": 169512,
+     "gib": 1.0019057616591454,
+     "last": "2026-08-08T11:04:08+00:00",
+     "mib_per_s": 113.99461110432942,
+     "objects": 3,
+     "span_s": 9.0,
+     "step": 5000
+    }
+   ],
+   "summary": {
+    "_corrected_note": "span plus the first object's own upload duration, estimated as its share of the bytes at the observed rate, because the first stamp lands only after that object has uploaded",
+    "_gap_note": "measured interval between commits, which is the denominator the overhead model needs and is longer than the nominal step count times the uncontended step",
+    "commit_start_gap_s": [
+     48.0,
+     48.0,
+     47.0,
+     47.0
+    ],
+    "first_object_share": 0.00015757006128678944,
+    "gib_per_commit": 1.0019057616591454,
+    "mib_per_s_mean": 119.29668603941452,
+    "n_commits": 5,
+    "n_spans_nonzero": 5,
+    "objects_per_commit": 3,
+    "span_s_corrected": 8.601355102527066,
+    "span_s_max": 9.0,
+    "span_s_mean": 8.6,
+    "span_s_min": 8.0,
+    "span_s_sd": 0.5477225575051661
+   }
+  }
+ },
+ "source": "gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-s5a/"
+}

@@ -1,0 +1,44 @@
+    496103  2026-07-31T08:32:39Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/dcpplain/r0/t1400/.metadata
+37094604624  2026-07-31T08:39:09Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/dcpplain/r0/t1400/__0_0.distcp
+    496103  2026-07-31T08:44:41Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/dcpplain/r0/t2100/.metadata
+37094604624  2026-07-31T08:50:57Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/dcpplain/r0/t2100/__0_0.distcp
+    496102  2026-07-31T08:20:35Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/dcpplain/r0/t700/.metadata
+37094604624  2026-07-31T08:27:00Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/dcpplain/r0/t700/__0_0.distcp
+    496113  2026-07-31T09:04:47Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard0.sealed
+1073741840  2026-07-31T09:04:56Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard1.sealed
+1073741840  2026-07-31T09:06:24Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard10.sealed
+1073741840  2026-07-31T09:06:34Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard11.sealed
+1073741840  2026-07-31T09:06:43Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard12.sealed
+1073741840  2026-07-31T09:06:52Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard13.sealed
+1073741840  2026-07-31T09:07:01Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard14.sealed
+1073741840  2026-07-31T09:07:10Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard15.sealed
+1073741840  2026-07-31T09:07:19Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard16.sealed
+1073741840  2026-07-31T09:07:28Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard17.sealed
+1073741840  2026-07-31T09:07:37Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard18.sealed
+1073741840  2026-07-31T09:07:47Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard19.sealed
+1073741840  2026-07-31T09:05:06Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard2.sealed
+1073741840  2026-07-31T09:07:56Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard20.sealed
+1073741840  2026-07-31T09:08:05Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard21.sealed
+1073741840  2026-07-31T09:08:14Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard22.sealed
+1073741840  2026-07-31T09:08:23Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard23.sealed
+1073741840  2026-07-31T09:08:34Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard24.sealed
+1073741840  2026-07-31T09:08:44Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard25.sealed
+1073741840  2026-07-31T09:08:53Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard26.sealed
+1073741840  2026-07-31T09:09:02Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard27.sealed
+1073741840  2026-07-31T09:09:11Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard28.sealed
+1073741840  2026-07-31T09:09:21Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard29.sealed
+1073741840  2026-07-31T09:05:16Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard3.sealed
+1073741840  2026-07-31T09:09:29Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard30.sealed
+1073741840  2026-07-31T09:09:38Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard31.sealed
+1073741840  2026-07-31T09:09:52Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard32.sealed
+1073741840  2026-07-31T09:10:01Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard33.sealed
+1073741840  2026-07-31T09:10:10Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard34.sealed
+ 587382624  2026-07-31T09:10:16Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard35.sealed
+1073741840  2026-07-31T09:05:27Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard4.sealed
+1073741840  2026-07-31T09:05:36Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard5.sealed
+1073741840  2026-07-31T09:05:47Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard6.sealed
+1073741840  2026-07-31T09:05:57Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard7.sealed
+1073741840  2026-07-31T09:06:06Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard8.sealed
+1073741840  2026-07-31T09:06:14Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/i0/t700/shard9.sealed
+      6128  2026-07-31T09:10:16Z  gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1j/sealpoint-fsdp-rq1j/manifests/24ca516180865ade5a5794b37dda17c2cc5fc46c04e251e1dc034facc99d5111.manifest
+TOTAL: 43 objects, 148380409605 bytes (138.19GiB)

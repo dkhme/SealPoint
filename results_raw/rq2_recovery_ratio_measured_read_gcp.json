@@ -1,0 +1,59 @@
+{
+ "_supersedes": "results_raw/rq2_recovery_ratio_measured_unseal.json, which is KEPT unchanged. That file substituted an object-store WRITE rate for the download term and predicted, in writing, that measuring the read direction would RAISE the share. The read direction has now been measured and it does the opposite.",
+ "_headline": "With the download term measured rather than substituted, the cryptographic share of recovery is 19 to 26 percent, down from 26 to 41. The share fell because the denominator grew: reads on this store run at 172.6 MiB/s and do not benefit from concurrency, so a 21 GiB download is 125 s rather than the 23 to 53 s a write rate implied. The under-10-percent target remains out of reach, and the reason is unchanged: a tenth of a recovery whose platform terms alone are 208 s is smaller than the unsealing.",
+ "state_gib": 21,
+ "measured_inputs": {
+  "unseal_serial_mib_s": 477.25252966943316,
+  "unseal_pooled_mib_s": 643.0275751718809,
+  "_unseal_source": "results_raw/unseal_rates_gcp.json, two-point fit over 2 and 8 GiB, 16 workers on 26 vCPUs, 64 MiB shards",
+  "digest_mib_s": 1514.4,
+  "provision_s": 83.2,
+  "key_release_plus_quote_plus_receipt_s": 0.38186,
+  "download_read_mib_s": 172.63911531557576,
+  "_download_source": "results_raw/download_rate_gcp.json, best of serial and 8- and 16-thread reads at 1 GiB and 64 MiB object sizes. Best is the SERIAL figure: concurrency is worth 0.92x on reads here, against 5.7x on writes."
+ },
+ "term_seconds": {
+  "unseal_serial": 45.05790679599886,
+  "unseal_pooled": 33.44180067900197,
+  "hash_once": 14.199683042789223,
+  "hash_twice": 28.399366085578446,
+  "download": 124.56041587499885
+ },
+ "rows": [
+  {
+   "recovery_path": "as_implemented",
+   "download_rate_case": "measured_read_best_of_all_modes",
+   "download_mib_s": 172.63911531557576,
+   "download_s": 124.56041587499885,
+   "crypto_s": 73.83913288157731,
+   "_crypto_includes": "unseal + hash + quote + key release + receipt",
+   "provision_s": 83.2,
+   "attest_key_receipt_s": 0.38186,
+   "total_s": 281.59954875657616,
+   "crypto_pct_of_recovery": 26.221325001272028,
+   "_denominator_note": "Re-sharding is NOT included: it is the one term of the original decomposition still unmeasured. It sits in the denominator only, so every share here is an UPPER bound."
+  },
+  {
+   "recovery_path": "pooled_unseal_single_hash",
+   "download_rate_case": "measured_read_best_of_all_modes",
+   "download_mib_s": 172.63911531557576,
+   "download_s": 124.56041587499885,
+   "crypto_s": 48.0233437217912,
+   "_crypto_includes": "unseal + hash + quote + key release + receipt",
+   "provision_s": 83.2,
+   "attest_key_receipt_s": 0.38186,
+   "total_s": 255.78375959679005,
+   "crypto_pct_of_recovery": 18.77497765983805,
+   "_denominator_note": "Re-sharding is NOT included: it is the one term of the original decomposition still unmeasured. It sits in the denominator only, so every share here is an UPPER bound."
+  }
+ ],
+ "what_changed_and_why_it_matters": "Only the download term changed. The direction is the point: the superseded file reasoned that reads are usually faster than writes, which is true of many stores and false of this one. A projection about a platform term is not a measurement of it, and this is the third time in this evaluation that substituting a related rate for the one actually wanted moved a headline number.",
+ "consequence": "Report 19 to 26 percent. Do NOT report 26 to 41 percent, which rested on a write rate, and do NOT report 14 to 18, which rested on a borrowed pool speedup. Both are superseded.",
+ "provenance": {
+  "script": "scripts/rq2_ratio.py",
+  "inputs": [
+   "results_raw/rq2_recovery_ratio_measured_unseal.json",
+   "results_raw/download_rate_gcp.json"
+  ]
+ }
+}

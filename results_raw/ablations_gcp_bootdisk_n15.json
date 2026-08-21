@@ -1,0 +1,91 @@
+{
+  "config": {
+    "total_mib": 64,
+    "shards": 8,
+    "reps": 15,
+    "batch_k": 4,
+    "dcp_mib": 64
+  },
+  "provenance": {
+    "sealpoint_version": "0.1.0",
+    "git_commit": null,
+    "timestamp_utc": "2026-07-31T12:41:04Z",
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-1021-gcp-x86_64-with-glibc2.39",
+    "cpu_count": 26
+  },
+  "ci_assumption": "95% CI on the mean, normal approximation; n is small, so the interval is indicative rather than exact.",
+  "caveats": [
+    "CPU-side costs on commodity hardware, NOT the confidential a3-highgpu-1g instance. Nothing here is an instance result.",
+    "The object store is a local directory and the anchor is the LocalFileAnchor test double, so upload and anchor terms are lower bounds and are not Cloud Storage or CCF latencies.",
+    "The 4c ablation measures training-thread STALL, not total work: an asynchronous commit performs the same work, so a total-time comparison would show no benefit and would miss what asynchrony is for."
+  ],
+  "timings": [
+    {
+      "label": "rung 1: plaintext DCP save (floor)",
+      "reps": 15,
+      "mean_ms": 504.4431036666765,
+      "stdev_ms": 686.1560997006518,
+      "min_ms": 321.65689800001473,
+      "max_ms": 2984.728796000013,
+      "ci95_lo_ms": 157.20020712021318,
+      "ci95_hi_ms": 851.6860002131398,
+      "note": "no sealing, no manifest, no anchor"
+    },
+    {
+      "label": "4c: training-thread stall, SYNCHRONOUS",
+      "reps": 15,
+      "mean_ms": 175.65422453332454,
+      "stdev_ms": 11.256408381500675,
+      "min_ms": 169.21198499994716,
+      "max_ms": 211.44488799995997,
+      "ci95_lo_ms": 169.95769592590207,
+      "ci95_hi_ms": 181.350753140747,
+      "note": "caller blocked for seal+upload+anchor"
+    },
+    {
+      "label": "4c: training-thread stall, ASYNCHRONOUS",
+      "reps": 15,
+      "mean_ms": 17.753952733346523,
+      "stdev_ms": 0.4639884211631493,
+      "min_ms": 17.05771599995387,
+      "max_ms": 18.763031000048613,
+      "ci95_lo_ms": 17.519142194754792,
+      "ci95_hi_ms": 17.988763271938254,
+      "note": "caller blocked only by submit()"
+    },
+    {
+      "label": "4c: total commit wall-clock, ASYNCHRONOUS",
+      "reps": 15,
+      "mean_ms": 194.38204586666265,
+      "stdev_ms": 1.9746458764844808,
+      "min_ms": 190.73189699997783,
+      "max_ms": 199.28650899998956,
+      "ci95_lo_ms": 193.38273717567654,
+      "ci95_hi_ms": 195.38135455764876,
+      "note": "same total work as sync; not the point of the ablation, reported so the reader can see asynchrony moves cost rather than removing it"
+    },
+    {
+      "label": "4e: 4 commits, anchor on-path",
+      "reps": 15,
+      "mean_ms": 686.6663980666696,
+      "stdev_ms": 4.249805421731547,
+      "min_ms": 680.3042850000338,
+      "max_ms": 694.7953610000468,
+      "ci95_lo_ms": 684.5156997852657,
+      "ci95_hi_ms": 688.8170963480734,
+      "note": "4 commits, 4 anchor appends (one per commit); tau is the commit interval, unmultiplied"
+    },
+    {
+      "label": "4e: 4 commits, anchor batched k=4",
+      "reps": 15,
+      "mean_ms": 686.618792266654,
+      "stdev_ms": 3.6743395004052903,
+      "min_ms": 680.7209290000173,
+      "max_ms": 695.9827800000085,
+      "ci95_lo_ms": 684.7593199227189,
+      "ci95_hi_ms": 688.4782646105892,
+      "note": "4 commits, 1 anchor append(s); an eviction now loses up to 4 commits, so this multiplies the security parameter tau by 4"
+    }
+  ]
+}

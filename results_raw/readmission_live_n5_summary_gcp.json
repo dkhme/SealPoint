@@ -1,0 +1,142 @@
+{
+  "what_this_is": "S1: the elastic re-admission drill over independent episodes against the live CCF anchor and a real Cloud Storage bucket. Aggregated by scripts/provision/66_readmission_aggregate.py.",
+  "reporting_discipline": "mean with the OBSERVED RANGE, no confidence intervals, for the three reasons Section 8 gives: the sample count does not license a normal-approximation interval, part of this project's observed spread is systematic rather than sampling error, and an interval over events inside one episode would describe one process.",
+  "n_episodes_kept": 5,
+  "n_episodes_excluded": 0,
+  "excluded": [],
+  "files": [
+    "/home/hungdang/s1/readmission_live_rep1_gcp.json",
+    "/home/hungdang/s1/readmission_live_rep2_gcp.json",
+    "/home/hungdang/s1/readmission_live_rep3_gcp.json",
+    "/home/hungdang/s1/readmission_live_rep4_gcp.json",
+    "/home/hungdang/s1/readmission_live_rep5_gcp.json"
+  ],
+  "independence": {
+    "distinct_job_ids": true,
+    "job_ids": [
+      "sealpoint-readmit-live-rep1",
+      "sealpoint-readmit-live-rep2",
+      "sealpoint-readmit-live-rep3",
+      "sealpoint-readmit-live-rep4",
+      "sealpoint-readmit-live-rep5"
+    ],
+    "distinct_incarnations": true,
+    "incarnations": [
+      38,
+      41,
+      44,
+      47,
+      50
+    ],
+    "why_it_matters": "each episode must own its job namespace, because recovery selects the newest commit in the proven prefix without filtering by job identity. Two episodes sharing an incarnation would mean the ledger issued one index twice or the namespaces overlapped, and either invalidates the set."
+  },
+  "stages_ms": {
+    "attestation_ms": {
+      "n": 5,
+      "mean": 34.104,
+      "min": 33.801,
+      "max": 34.463,
+      "range": 0.662,
+      "values": [
+        34.213,
+        34.15,
+        33.892,
+        34.463,
+        33.801
+      ]
+    },
+    "gpu_attestation_ms": {
+      "n": 5,
+      "mean": 1541.5,
+      "min": 1498.8,
+      "max": 1574.9,
+      "range": 76.1,
+      "values": [
+        1574.9,
+        1498.8,
+        1538.8,
+        1539.4,
+        1555.6
+      ]
+    },
+    "manifest_catchup_ms": {
+      "n": 5,
+      "mean": 1306.483,
+      "min": 1214.939,
+      "max": 1514.111,
+      "range": 299.172,
+      "values": [
+        1287.841,
+        1244.394,
+        1271.13,
+        1214.939,
+        1514.111
+      ]
+    },
+    "resume_commit_ms": {
+      "n": 5,
+      "mean": 759.557,
+      "min": 635.835,
+      "max": 844.6,
+      "range": 208.764,
+      "values": [
+        756.098,
+        809.021,
+        752.231,
+        635.835,
+        844.6
+      ]
+    }
+  },
+  "wall_ms": {
+    "n": 5,
+    "mean": 5629.498,
+    "min": 5297.383,
+    "max": 5849.307,
+    "range": 551.924,
+    "values": [
+      5849.307,
+      5607.394,
+      5570.996,
+      5297.383,
+      5822.409
+    ]
+  },
+  "gates_held_in_every_episode": {
+    "membership_changed": true,
+    "epoch_advanced": true,
+    "new_incarnation_key_isolated": true,
+    "resumed_committed": true
+  },
+  "shards_recovered_in_every_episode": true,
+  "evidence": {
+    "tdx_half_third_party_verified": false,
+    "tdx_half_note": "genuine hardware measurements bound to a fresh challenge, NOT third-party verified: checking the Intel signature needs PCS collateral this artifact does not fetch",
+    "gpu_half_attempted_in": 5,
+    "gpu_half_succeeded_in": 5,
+    "gpu_half_third_party_verified": true,
+    "gpu_half_note": "verified against NVIDIA's published reference values, so STRONGER evidence than the TDX half. The two are reported separately and must not be described with one word.",
+    "halves_bound": false,
+    "halves_bound_note": "obtaining both is not binding them, which is what the admission predicate requires; the control plane still evaluates its predicate over a mock, so establishment stays a floor with respect to admission"
+  },
+  "key_release": {
+    "source": [
+      "bench"
+    ],
+    "ms": {
+      "n": 5,
+      "mean": 0.015,
+      "min": 0.014,
+      "max": 0.015,
+      "range": 0.001,
+      "values": [
+        0.014,
+        0.014,
+        0.015,
+        0.015,
+        0.015
+      ]
+    },
+    "note": "the deterministic bench stand-in, NOT a Cloud KMS release. Timing it measures the stand-in. Release remains authorized by IAM rather than by attestation; see the D4 row."
+  }
+}

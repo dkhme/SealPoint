@@ -1,0 +1,414 @@
+{
+  "config": {
+    "total_mib": 2048,
+    "shard_count": 32,
+    "per_shard_bytes": 67108864,
+    "total_bytes": 2147483648,
+    "reps": 3,
+    "worker_counts_requested": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      26
+    ],
+    "rq5_enabled": true,
+    "rq5_windows_s": [
+      30.0,
+      120.0
+    ],
+    "rq5_state_gib": 21.0,
+    "rq5_reps": 1
+  },
+  "provenance": {
+    "sealpoint_version": "0.1.0",
+    "git_commit": null,
+    "timestamp_utc": "2026-07-30T12:37:42Z",
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-1021-gcp-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 26,
+    "cryptography_version": "49.0.0",
+    "torch_version": "2.13.0",
+    "google_cloud_storage_version": "3.13.0",
+    "gpu": {
+      "torch_available": true,
+      "cuda_available": true,
+      "gpu_name": "NVIDIA H100 80GB HBM3",
+      "cuda_device_count": 1,
+      "cc_mode": "CC status: ON",
+      "cc_mode_detectable": true,
+      "cc_mode_source": "nvidia-smi conf-compute -f",
+      "nvidia_smi_available": true,
+      "torch_version": "2.13.0+cu130",
+      "cuda_version": "13.0"
+    },
+    "gcp_metadata": {
+      "on_gcp": true,
+      "error": null,
+      "machine_type": "projects/974561343305/machineTypes/a3-highgpu-1g",
+      "zone": "projects/974561343305/zones/us-central1-a",
+      "preemptible": "TRUE",
+      "instance_name": "sealpoint-w0"
+    },
+    "store_realization": "GCSStore(bucket='sealpoint-rq1-PROJECT_ID-uc1', prefix='rq1/', retry_deadline_s=30.0)",
+    "anchor_realization": "CCFAnchor"
+  },
+  "statistics": {
+    "ci_method": "95% CI = mean +/- t(0.975, n-1) * s / sqrt(n), assuming the per-rep timings are i.i.d. and approximately normal. With n < 2 no interval is reported (it would be undefined, not zero)."
+  },
+  "timings": [
+    {
+      "label": "phase-one GPU->CVM copy (pinned)",
+      "reps": 3,
+      "mean_ms": 384.5057159999972,
+      "stdev_ms": 121.42420241000016,
+      "min_ms": 314.16686000000027,
+      "max_ms": 524.7140459999855,
+      "ci95_low_ms": 82.84693053769297,
+      "ci95_high_ms": 686.1645014623015,
+      "throughput_mib_s": 5326.318738002883,
+      "note": "lower bound: transfer only, no DCP serialization"
+    },
+    {
+      "label": "seal GCM-SIV, 1 thread",
+      "reps": 3,
+      "mean_ms": 4391.4030213333035,
+      "stdev_ms": 14.060344981806502,
+      "min_ms": 4381.852881999976,
+      "max_ms": 4407.548641999938,
+      "ci95_low_ms": 4356.4723690728,
+      "ci95_high_ms": 4426.333673593807,
+      "throughput_mib_s": 466.3657582897488,
+      "note": null
+    },
+    {
+      "label": "seal GCM-SIV, 2 threads",
+      "reps": 3,
+      "mean_ms": 4548.463100999962,
+      "stdev_ms": 29.713750732408755,
+      "min_ms": 4517.37754699991,
+      "max_ms": 4576.582572000007,
+      "ci95_low_ms": 4474.644094742855,
+      "ci95_high_ms": 4622.28210725707,
+      "throughput_mib_s": 450.26197960136363,
+      "note": null
+    },
+    {
+      "label": "seal GCM-SIV, 4 threads",
+      "reps": 3,
+      "mean_ms": 4653.529050333304,
+      "stdev_ms": 85.44462757511319,
+      "min_ms": 4567.734926999947,
+      "max_ms": 4738.619840000069,
+      "ci95_low_ms": 4441.255697352525,
+      "ci95_high_ms": 4865.802403314084,
+      "throughput_mib_s": 440.0961029464969,
+      "note": null
+    },
+    {
+      "label": "seal GCM-SIV, 8 threads",
+      "reps": 3,
+      "mean_ms": 4668.194502999958,
+      "stdev_ms": 47.23678646547934,
+      "min_ms": 4618.570940999916,
+      "max_ms": 4712.613439999927,
+      "ci95_low_ms": 4550.842349545374,
+      "ci95_high_ms": 4785.546656454541,
+      "throughput_mib_s": 438.71351090531425,
+      "note": null
+    },
+    {
+      "label": "seal GCM-SIV, 16 threads",
+      "reps": 3,
+      "mean_ms": 4718.896198666661,
+      "stdev_ms": 53.72995691180276,
+      "min_ms": 4661.828429000025,
+      "max_ms": 4768.509944000016,
+      "ci95_low_ms": 4585.412813779123,
+      "ci95_high_ms": 4852.379583554199,
+      "throughput_mib_s": 433.99979863483094,
+      "note": null
+    },
+    {
+      "label": "seal GCM-SIV, 26 threads",
+      "reps": 3,
+      "mean_ms": 4805.721840666668,
+      "stdev_ms": 206.9609507904596,
+      "min_ms": 4681.102360000068,
+      "max_ms": 5044.625249999967,
+      "ci95_low_ms": 4291.560842987081,
+      "ci95_high_ms": 5319.882838346255,
+      "throughput_mib_s": 426.1586641718518,
+      "note": null
+    },
+    {
+      "label": "upload 32 shards [GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1]",
+      "reps": 3,
+      "mean_ms": 24509.395140333367,
+      "stdev_ms": 5758.118356110509,
+      "min_ms": 20790.918175999992,
+      "max_ms": 31142.06255800002,
+      "ci95_low_ms": 10204.281700202238,
+      "ci95_high_ms": 38814.50858046449,
+      "throughput_mib_s": 83.55981355537418,
+      "note": null
+    },
+    {
+      "label": "upload 32 shards, 16 streams [GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1]",
+      "reps": 3,
+      "mean_ms": 5098.086922666652,
+      "stdev_ms": 4468.075753149052,
+      "min_ms": 2329.076631000021,
+      "max_ms": 10252.62355899997,
+      "ci95_low_ms": -6002.124388562922,
+      "ci95_high_ms": 16198.298233896225,
+      "throughput_mib_s": 401.71941344813405,
+      "note": "concurrent puts; compare against the serial arm to see whether the store or the link is binding"
+    },
+    {
+      "label": "anchor append + verify [CCFAnchor]",
+      "reps": 3,
+      "mean_ms": 658.3830939999871,
+      "stdev_ms": 70.70158847708522,
+      "min_ms": 617.4805240000296,
+      "max_ms": 740.0221999999985,
+      "ci95_low_ms": 482.73643635723795,
+      "ci95_high_ms": 834.0297516427362,
+      "throughput_mib_s": null,
+      "note": "live receipt-verifying anchor; this IS an anchor latency"
+    },
+    {
+      "label": "end-to-end commit (phase two) [GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1]",
+      "reps": 3,
+      "mean_ms": 27279.849299000034,
+      "stdev_ms": 1989.96040803959,
+      "min_ms": 25149.65890600001,
+      "max_ms": 29091.04039600004,
+      "ci95_low_ms": 22336.114624257334,
+      "ci95_high_ms": 32223.583973742734,
+      "throughput_mib_s": 75.07372850754976,
+      "note": "single-threaded sealing inside pipeline.commit"
+    },
+    {
+      "label": "training proxy, no commits (baseline)",
+      "reps": 3,
+      "mean_ms": 16.41957466669434,
+      "stdev_ms": 0.032591330554787294,
+      "min_ms": 16.389663999916593,
+      "max_ms": 16.45430899998246,
+      "ci95_low_ms": 16.338606778937,
+      "ci95_high_ms": 16.500542554451684,
+      "throughput_mib_s": null,
+      "note": "40 steps, 2048x2048 matmul on cuda"
+    },
+    {
+      "label": "training proxy, async commits every 10 steps [GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1]",
+      "reps": 3,
+      "mean_ms": 26728.961235999956,
+      "stdev_ms": 804.99125174334,
+      "min_ms": 25892.25962499995,
+      "max_ms": 27497.966751999913,
+      "ci95_low_ms": 24729.09071192825,
+      "ci95_high_ms": 28728.831760071662,
+      "throughput_mib_s": null,
+      "note": "3 commit(s) submitted, 9 skipped for a commit still in flight"
+    }
+  ],
+  "sealing_scaling": {
+    "assumption": "95% CI = mean +/- t(0.975, n-1) * s / sqrt(n), assuming the per-rep timings are i.i.d. and approximately normal. With n < 2 no interval is reported (it would be undefined, not zero).",
+    "points": [
+      {
+        "workers": 1,
+        "mean_ms": 4391.4030213333035,
+        "throughput_mib_s": 466.3657582897488,
+        "speedup_vs_1_thread": 1.0,
+        "ideal_speedup": 1,
+        "parallel_efficiency": 1.0
+      },
+      {
+        "workers": 2,
+        "mean_ms": 4548.463100999962,
+        "throughput_mib_s": 450.26197960136363,
+        "speedup_vs_1_thread": 0.9654696375063195,
+        "ideal_speedup": 2,
+        "parallel_efficiency": 0.48273481875315977
+      },
+      {
+        "workers": 4,
+        "mean_ms": 4653.529050333304,
+        "throughput_mib_s": 440.0961029464969,
+        "speedup_vs_1_thread": 0.9436715606231734,
+        "ideal_speedup": 4,
+        "parallel_efficiency": 0.23591789015579334
+      },
+      {
+        "workers": 8,
+        "mean_ms": 4668.194502999958,
+        "throughput_mib_s": 438.71351090531425,
+        "speedup_vs_1_thread": 0.9407069518014346,
+        "ideal_speedup": 8,
+        "parallel_efficiency": 0.11758836897517932
+      },
+      {
+        "workers": 16,
+        "mean_ms": 4718.896198666661,
+        "throughput_mib_s": 433.99979863483094,
+        "speedup_vs_1_thread": 0.9305996225503135,
+        "ideal_speedup": 16,
+        "parallel_efficiency": 0.05816247640939459
+      },
+      {
+        "workers": 26,
+        "mean_ms": 4805.721840666668,
+        "throughput_mib_s": 426.1586641718518,
+        "speedup_vs_1_thread": 0.9137863502986497,
+        "ideal_speedup": 26,
+        "parallel_efficiency": 0.035145628857640374
+      }
+    ]
+  },
+  "gil_control": {
+    "what": "threaded SHA-256 over the same shards (hashlib releases the GIL for large buffers)",
+    "why": "separates 'the AEAD binding holds the GIL' from 'this machine cannot scale' when sealing fails to speed up",
+    "points": [
+      {
+        "workers": 1,
+        "mean_ms": 1299.9136270000236,
+        "throughput_mib_s": 1575.4892921050691,
+        "speedup_vs_1_thread": 1.0,
+        "ideal_speedup": 1,
+        "parallel_efficiency": 1.0
+      },
+      {
+        "workers": 2,
+        "mean_ms": 659.9084509999784,
+        "throughput_mib_s": 3103.46078595691,
+        "speedup_vs_1_thread": 1.9698393391238236,
+        "ideal_speedup": 2,
+        "parallel_efficiency": 0.9849196695619118
+      },
+      {
+        "workers": 4,
+        "mean_ms": 331.781256333367,
+        "throughput_mib_s": 6172.741711310573,
+        "speedup_vs_1_thread": 3.91798391918167,
+        "ideal_speedup": 4,
+        "parallel_efficiency": 0.9794959797954175
+      },
+      {
+        "workers": 8,
+        "mean_ms": 172.04294000002088,
+        "throughput_mib_s": 11904.00489552057,
+        "speedup_vs_1_thread": 7.555751064239345,
+        "ideal_speedup": 8,
+        "parallel_efficiency": 0.9444688830299182
+      },
+      {
+        "workers": 16,
+        "mean_ms": 124.75050833332564,
+        "throughput_mib_s": 16416.76677202686,
+        "speedup_vs_1_thread": 10.42010685460884,
+        "ideal_speedup": 16,
+        "parallel_efficiency": 0.6512566784130525
+      },
+      {
+        "workers": 26,
+        "mean_ms": 115.03581333333084,
+        "throughput_mib_s": 17803.151389608214,
+        "speedup_vs_1_thread": 11.300077683054747,
+        "ideal_speedup": 26,
+        "parallel_efficiency": 0.4346183724251826
+      }
+    ]
+  },
+  "threading_verdict": {
+    "verdict": "AEAD binding does not release the GIL",
+    "at_workers": 26,
+    "seal_speedup": 0.9137863502986497,
+    "control_speedup": 11.300077683054747,
+    "seal_efficiency": 0.035145628857640374,
+    "control_efficiency": 0.4346183724251826,
+    "evidence": "at 26 threads the SHA-256 control reached 11.30x while sealing reached only 0.91x: this machine demonstrably has thread headroom that the AEAD calls do not use"
+  },
+  "async_overlap": {
+    "measured": true,
+    "cuda": true,
+    "steps_per_rep": 40,
+    "commit_interval_steps": 10,
+    "matmul_size": 2048,
+    "commits_submitted": 3,
+    "commits_skipped_in_flight": 9,
+    "baseline_mean_ms": 16.41957466669434,
+    "contended_mean_ms": 26728.961235999956,
+    "steady_state_overhead_pct": 162687.1718883029,
+    "interpretation": "Overhead is the training-throughput penalty from running commits concurrently, NOT stall divided by commit interval. The latter can be made arbitrarily small by lengthening the interval and would measure the interval rather than the system."
+  },
+  "rq5_evacuation": [
+    {
+      "window_s": 30.0,
+      "target_state_bytes": 22548578304,
+      "shard_bytes": 67108864,
+      "workers": 26,
+      "store": "GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1",
+      "gpu_snapshot_included": true,
+      "seal_mode": "processes",
+      "waves_completed": 1,
+      "evacuated_bytes": 1744830464,
+      "evacuated_fraction": 0.07738095238095238,
+      "elapsed_s": 45.34924861800005,
+      "achieved_mib_s": 36.69300045115906,
+      "manifest_build_upload_ms": 59.97633900005894,
+      "anchor_append_ms": 567.0726539999578,
+      "anchored_within_window": false,
+      "overrun_wave_ms": 14535.293183000022,
+      "rep": 0
+    },
+    {
+      "window_s": 120.0,
+      "target_state_bytes": 22548578304,
+      "shard_bytes": 67108864,
+      "workers": 26,
+      "store": "GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1",
+      "gpu_snapshot_included": true,
+      "seal_mode": "processes",
+      "waves_completed": 5,
+      "evacuated_bytes": 8724152320,
+      "evacuated_fraction": 0.3869047619047619,
+      "elapsed_s": 129.79618016400013,
+      "achieved_mib_s": 64.10049964095637,
+      "manifest_build_upload_ms": 81.71763099994678,
+      "anchor_append_ms": 581.6320399999313,
+      "anchored_within_window": false,
+      "overrun_wave_ms": 8990.300885000124,
+      "rep": 0
+    }
+  ],
+  "derived": {
+    "_warning": "DERIVED, NOT MEASURED. Each entry states its one-line derivation from a measured rate in this same run. Never report these as measurements.",
+    "entries": [
+      {
+        "quantity": "seal time for a 21 GiB rank state, at this run's best measured sealing rate",
+        "value_s": 46.10973172399969,
+        "derivation": "21 GiB / 466.4 MiB/s measured at 1 thread in this run",
+        "excludes": "phase-one snapshot, upload, and anchor append: this is the SEAL term only",
+        "paper_projection_s": "2-4 s (Section 8 projection)"
+      },
+      {
+        "quantity": "seal time for a 21 GiB rank state, single-threaded",
+        "value_s": 46.10973172399969,
+        "derivation": "21 GiB / 466.4 MiB/s measured single-threaded in this run"
+      }
+    ]
+  },
+  "caveats": [
+    "Benchmark objects were written to gs://sealpoint-rq1-PROJECT_ID-uc1/rq1/ and are NOT deleted by this run. Remove them with GCSStore.delete or an object lifecycle rule; they are benchmark debris, not checkpoints.",
+    "Phase-one figure is a device-to-host copy into PINNED host memory only; DCP serialization and the tmpfs staging write are NOT included, so it is a lower bound on phase one.",
+    "MEASURED THREADING FAILURE: at 26 threads the SHA-256 control (which releases the GIL) scaled 11.30x, while sealing scaled only 0.91x. On this software stack the AEAD call holds the GIL, so a thread pool cannot deliver the paper's 2-4 s sealing projection for a 21 GB rank state no matter how many vCPUs the instance has. The remedy is a stack change (a GIL-releasing binding, worker processes, or free-threaded CPython), not a bigger machine. Re-measure on the instance's own stack -- see the cryptography version in the provenance block -- before the projection is defended or revised.",
+    "async-overlap: 9 of 12 commit attempts were SKIPPED because the previous commit had not finished. The commit interval is shorter than a commit takes at this payload size, so the overhead figure understates the cost of the requested cadence.",
+    "--reps 3: fewer than the >=5 repetitions the paper's evaluation protocol requires. Confidence intervals from this run are indicative only.",
+    "RQ5 run with --rq5-reps 1 (< 5). Re-run on the instance with --rq5-reps 5 before any RQ5 number enters the paper.",
+    "RQ5 evacuated-fraction denominator (--rq5-state-gib 21.0) is a CONFIGURED state size, not a measurement; the numerator (bytes actually evacuated inside the window) is measured."
+  ]
+}

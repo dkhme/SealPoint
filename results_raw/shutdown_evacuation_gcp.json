@@ -1,0 +1,122 @@
+{
+ "_what": "Evacuation driven by the guest's real shutdown path rather than by the benchmark's own timer. Task 53, the paper's last [XX].",
+ "_measured_utc": "2026-08-01T06:05:00Z",
+ "_instance": "sealpoint-w0, a3-highgpu-1g, Spot, Intel TDX, us-central1-a",
+ "mechanism": {
+  "unit": "sealpoint-evacuate.service, ExecStop, DefaultDependencies=no, Conflicts+Before shutdown.target, After network-online.target",
+  "fired_unattended_on_platform_signal": true,
+  "evidence": "systemd logged 'Stopping sealpoint-evacuate.service' at 06:01:48.165 during an operator-initiated stop, with no human in the loop; the runner recorded its context and heartbeat to the boot disk, which survived."
+ },
+ "headline": {
+  "guest_shutdown_grace_s": [
+   6.76,
+   6.47
+  ],
+  "grace_note": "Time from the runner's first heartbeat to its last, over two independent stop cycles. Neither run reached a clean return, and the system journal stops within two seconds of the final heartbeat, so the guest lost power mid-shutdown rather than being killed by systemd: there is no 'Stopped sealpoint-evacuate.service' line in either boot.",
+  "evacuated_bytes_on_shutdown_path": 0,
+  "why_zero": "About 6.5 s is less than this evacuation's start-up cost. The kernel log shows the process still retrying NVRM device init 4 to 5 s in, so importing torch and probing the GPU consumed most of the budget before any state moved."
+ },
+ "same_work_with_the_machine_up": {
+  "_what": "The identical command, fired via systemctl stop without shutting down, so the evacuation is not racing power-off.",
+  "window_s": 30.0,
+  "waves_completed": 4,
+  "evacuated_bytes": 6979321856,
+  "evacuated_fraction": 0.30952380952380953,
+  "achieved_mib_s": 205.79903553029004,
+  "anchored_within_window": false,
+  "elapsed_s": 32.34223125900098,
+  "gpu_snapshot_included": true,
+  "agrees_with_timer_driven_rq5": "The paper's timer-driven 30 s row is 6.50 GiB, 31.0 percent, 198.8 MiB/s, not anchored. This is 6.50 GiB, 30.95 percent, 205.8 MiB/s, not anchored. The trigger does not change the rate."
+ },
+ "caveats": [
+  "An operator stop is NOT a Spot preemption. It delivers the same ACPI soft-off and exercises the same guest path, but metadata/instance/preempted stayed FALSE in both runs, and the grace is Compute Engine's own for a stop. This says nothing about the duration of a Spot notice.",
+  "The anchor is the local test double, matching the configuration the paper's RQ5 rows were measured under. No claim about CCF anchoring.",
+  "Two cycles, not five. The measurement is a stop/start each and the agreement between them (6.76 and 6.47 s) is the only replication."
+ ],
+ "records": [
+  {
+   "record": "evac-20260801T053756Z",
+   "invoked_utc": "2026-08-01T05:37:56.321Z",
+   "metadata_preempted": "FALSE",
+   "signal_source": "acpi_soft_off_not_preemption",
+   "exit": "2",
+   "returned_utc": "2026-08-01T05:37:56.420Z",
+   "heartbeat_first": "2026-08-01T05:37:56.310Z",
+   "heartbeat_last": "2026-08-01T05:37:56.310Z",
+   "heartbeat_count": 1,
+   "heartbeat_span_s": 0.0,
+   "clean_return": true,
+   "result_json_present": false
+  },
+  {
+   "record": "evac-20260801T053856Z",
+   "invoked_utc": "2026-08-01T05:38:56.575Z",
+   "metadata_preempted": "FALSE",
+   "signal_source": "acpi_soft_off_not_preemption",
+   "exit": "124",
+   "returned_utc": "2026-08-01T05:40:11.581Z",
+   "heartbeat_first": "2026-08-01T05:38:56.563Z",
+   "heartbeat_last": "2026-08-01T05:40:11.549Z",
+   "heartbeat_count": 293,
+   "heartbeat_span_s": 74.986,
+   "clean_return": true,
+   "result_json_present": false
+  },
+  {
+   "record": "evac-20260801T054839Z",
+   "invoked_utc": "2026-08-01T05:48:39.815Z",
+   "metadata_preempted": "FALSE",
+   "signal_source": "acpi_soft_off_not_preemption",
+   "exit": "1",
+   "returned_utc": "2026-08-01T05:49:19.371Z",
+   "heartbeat_first": "2026-08-01T05:48:39.803Z",
+   "heartbeat_last": "2026-08-01T05:49:19.232Z",
+   "heartbeat_count": 154,
+   "heartbeat_span_s": 39.429,
+   "clean_return": true,
+   "result_json_present": true
+  },
+  {
+   "record": "evac-20260801T055038Z",
+   "invoked_utc": "2026-08-01T05:50:38.783Z",
+   "metadata_preempted": "FALSE",
+   "signal_source": "acpi_soft_off_not_preemption",
+   "exit": "0",
+   "returned_utc": "2026-08-01T05:51:17.832Z",
+   "heartbeat_first": "2026-08-01T05:50:38.771Z",
+   "heartbeat_last": "2026-08-01T05:51:17.744Z",
+   "heartbeat_count": 152,
+   "heartbeat_span_s": 38.973,
+   "clean_return": true,
+   "result_json_present": true
+  },
+  {
+   "record": "evac-20260801T055222Z",
+   "invoked_utc": "2026-08-01T05:52:22.622Z",
+   "metadata_preempted": "FALSE",
+   "signal_source": "acpi_soft_off_not_preemption",
+   "exit": null,
+   "returned_utc": null,
+   "heartbeat_first": "2026-08-01T05:52:22.609Z",
+   "heartbeat_last": "2026-08-01T05:52:29.368Z",
+   "heartbeat_count": 27,
+   "heartbeat_span_s": 6.759,
+   "clean_return": false,
+   "result_json_present": true
+  },
+  {
+   "record": "evac-20260801T060148Z",
+   "invoked_utc": "2026-08-01T06:01:48.182Z",
+   "metadata_preempted": "FALSE",
+   "signal_source": "acpi_soft_off_not_preemption",
+   "exit": null,
+   "returned_utc": null,
+   "heartbeat_first": "2026-08-01T06:01:48.170Z",
+   "heartbeat_last": "2026-08-01T06:01:54.645Z",
+   "heartbeat_count": 26,
+   "heartbeat_span_s": 6.475,
+   "clean_return": false,
+   "result_json_present": true
+  }
+ ]
+}

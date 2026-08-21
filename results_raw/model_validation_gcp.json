@@ -1,0 +1,54 @@
+{
+ "_what": "End-to-end validation of the overhead model against wall clock, computed from the per-step arrays.",
+ "_supersedes": "nothing. It reproduces the 16.09 percent Section 8 reports, which until now existed only as a prose table in docs/RUN-LOG-2026-07-31-large-state.md and in no script or results file.",
+ "runs": [
+  {
+   "file": "results_raw/fsdp_overhead_1p5b_300s_gcp.json",
+   "commit_every": 644,
+   "steps": 3220,
+   "commits": 5,
+   "interval_s_measured": 298.2604721256014,
+   "train_only_s": 1491.3023606280067,
+   "sealed_step_s": 1590.135905404948,
+   "stall_total_s": 119.19430627500151,
+   "trailing_drain_s": 215.9305385089992,
+   "measured_overhead_pct_per_contended_interval": 16.08569424832239,
+   "contended_intervals": 4,
+   "_why_k_minus_1": "The last commit is requested at the final step, so its phase two runs in the drain and contends with no steps. Averaging over k intervals dilutes.",
+   "measured_overhead_pct_whole_arm_diluted": 14.61996284644306,
+   "measured_overhead_pct_including_trailing_drain": 29.09928938744499,
+   "model_overhead_pct": 16.732095435848894,
+   "model_over_measured_pct": 4.0184848570892,
+   "harness_step_only_field_pct": 6.627331075592301,
+   "_stall_not_double_counted": {
+    "contention_from_step_times_s": 98.83354477694138,
+    "contention_predicted_from_f_s": 96.55362541890705,
+    "_note": "These agree only if step_ms excludes the stall, which is the assumption the measured figure rests on."
+   }
+  },
+  {
+   "file": "results_raw/fsdp_overhead_1p5b_300s_rep2_gcp.json",
+   "commit_every": 644,
+   "steps": 3220,
+   "commits": 5,
+   "interval_s_measured": 298.4590373842064,
+   "train_only_s": 1492.295186921032,
+   "sealed_step_s": 1598.3225962870438,
+   "stall_total_s": 116.80364012300015,
+   "trailing_drain_s": 221.196602557,
+   "measured_overhead_pct_per_contended_interval": 16.54365844465569,
+   "contended_intervals": 4,
+   "_why_k_minus_1": "The last commit is requested at the final step, so its phase two runs in the drain and contends with no steps. Averaging over k intervals dilutes.",
+   "measured_overhead_pct_whole_arm_diluted": 14.93210267257959,
+   "measured_overhead_pct_including_trailing_drain": 29.75467963293168,
+   "model_overhead_pct": 16.95556855934841,
+   "model_over_measured_pct": 2.489836912861221,
+   "harness_step_only_field_pct": 7.1049890326840845,
+   "_stall_not_double_counted": {
+    "contention_from_step_times_s": 106.02740936601185,
+    "contention_predicted_from_f_s": 104.06126286980124,
+    "_note": "These agree only if step_ms excludes the stall, which is the assumption the measured figure rests on."
+   }
+  }
+ ]
+}

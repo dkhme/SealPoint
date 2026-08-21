@@ -1,0 +1,61 @@
+{
+  "_warning": "DERIVED, NOT MEASURED as a whole. Every RATE and the provisioning term are measured on the a3-highgpu-1g; the composition into a recovery time is arithmetic. Two inputs are not measured and are named as such: the object-store READ rate (an upload rate is substituted) and the pool speedup applied to unsealing (measured for sealing, locally).",
+  "state_gib": 21,
+  "measured_inputs": {
+    "unseal_mib_s": 507.9,
+    "digest_mib_s": 1514.4,
+    "provision_s": 83.2,
+    "key_release_s": 0.3,
+    "quote_read_s": 0.08,
+    "receipt_verify_s": 0.00186
+  },
+  "derived_inputs": {
+    "pool_speedup_applied_to_unseal": 5.07,
+    "download_mib_s_best": 940.0,
+    "download_mib_s_worst": 402.0
+  },
+  "term_seconds": {
+    "unseal_single_thread": 42.33904311872416,
+    "hash_twice": 28.399366085578446,
+    "hash_once": 14.199683042789223,
+    "key_release_plus_quote_plus_receipt": 0.38186
+  },
+  "rows": [
+    {
+      "download_rate_case": "best_observed",
+      "download_s": 22.876595744680852,
+      "recovery_path": "as_implemented",
+      "crypto_s": 71.12026920430262,
+      "total_s": 177.1968649489835,
+      "crypto_pct_of_recovery": 40.13630219969115
+    },
+    {
+      "download_rate_case": "best_observed",
+      "download_s": 22.876595744680852,
+      "recovery_path": "pooled_unseal_single_hash",
+      "crypto_s": 22.932439121433042,
+      "total_s": 129.0090348661139,
+      "crypto_pct_of_recovery": 17.775839610948506
+    },
+    {
+      "download_rate_case": "worst_observed",
+      "download_s": 53.492537313432834,
+      "recovery_path": "as_implemented",
+      "crypto_s": 71.12026920430262,
+      "total_s": 207.81280651773545,
+      "crypto_pct_of_recovery": 34.223236958321415
+    },
+    {
+      "download_rate_case": "worst_observed",
+      "download_s": 53.492537313432834,
+      "recovery_path": "pooled_unseal_single_hash",
+      "crypto_s": 22.932439121433042,
+      "total_s": 159.62497643486589,
+      "crypto_pct_of_recovery": 14.366447929150047
+    }
+  ],
+  "finding": "A2's PREMISE fails, not merely its number. The abstract promised freshness verification would add under 10 percent to a recovery DOMINATED BY VM PROVISIONING. Provisioning on confidential A3 Spot is 83 s, which is the same order as the cryptographic work on a 21 GiB rank state, so recovery is not dominated by provisioning and the cryptographic cost is a first-order term. It lands at 14 to 18 percent with pooled unsealing and a single hashing pass, and 34 to 40 percent as the artifact stands.",
+  "direction_of_error": "The substituted download rate is a WRITE rate. Cloud Storage reads are usually faster than writes, which would shrink the denominator and RAISE the percentage, so these figures are if anything optimistic.",
+  "actionable": "Pooled unsealing plus one hashing pass cuts the cryptographic term from about 71 s to about 23 s on a 21 GiB state. That is the single highest-value implementation fix the evaluation identifies, and it does not make the 10 percent target reachable on this platform.",
+  "generated_utc": "2026-07-31T00:56:32Z"
+}

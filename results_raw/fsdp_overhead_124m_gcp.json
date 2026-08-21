@@ -1,0 +1,297 @@
+{
+  "config": {
+    "preset": "124m",
+    "hidden": 768,
+    "layers": 12,
+    "heads": 12,
+    "vocab": 50257,
+    "seq": 512,
+    "batch": 4,
+    "steps_per_arm": 6,
+    "commit_every_steps": 3,
+    "warmup": 3,
+    "arms": "train_only,dcp_plain_async,sealpoint_async",
+    "device": "cuda",
+    "backend": "nccl",
+    "seal_workers": 24,
+    "world_size": 1,
+    "sharding_strategy": "shard_grad_op",
+    "nccl_timeout_s": 600.0,
+    "parameters_total": 162643968,
+    "bytes_per_param_assumed": 12,
+    "per_rank_state_bytes_expected": 1951727616.0,
+    "per_rank_state_gib_expected": 1.81768798828125,
+    "store": "GCSStore gs://sealpoint-rq1-PROJECT_ID-uc1",
+    "store_repr": "GCSStore(bucket='sealpoint-rq1-PROJECT_ID-uc1', prefix='fsdp-rq1e/', retry_deadline_s=30.0)",
+    "anchor_realization": "CCFAnchor",
+    "commit_epoch": 1,
+    "commit_epoch_requested": 0,
+    "aead_max_shard_bytes": 2147483647
+  },
+  "provenance": {
+    "sealpoint_version": "0.1.0",
+    "git_commit": null,
+    "timestamp_utc": "2026-07-31T02:31:46Z",
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-1021-gcp-x86_64-with-glibc2.39",
+    "cpu_count": 26,
+    "rank": 0,
+    "hostname": "sealpoint-w0.us-central1-a.c.PROJECT_ID.internal",
+    "gcp": {
+      "on_gcp": true,
+      "error": null,
+      "machine_type": "projects/974561343305/machineTypes/a3-highgpu-1g",
+      "zone": "projects/974561343305/zones/us-central1-a",
+      "preemptible": "TRUE",
+      "instance_name": "sealpoint-w0"
+    },
+    "gpu": {
+      "torch_available": true,
+      "cuda_available": true,
+      "gpu_name": "NVIDIA H100 80GB HBM3",
+      "cuda_device_count": 1,
+      "cc_mode": "CC status: ON",
+      "cc_mode_detectable": true,
+      "cc_mode_source": "nvidia-smi conf-compute -f",
+      "nvidia_smi_available": true,
+      "torch_version": "2.13.0+cu130",
+      "cuda_version": "13.0"
+    }
+  },
+  "arms_raw": {
+    "train_only": {
+      "arm": "train_only",
+      "steps": 6,
+      "commit_every_steps": 0,
+      "commits": 0,
+      "skipped_in_flight": 0,
+      "step_ms": [
+        53.99432599915599,
+        54.30717700073728,
+        54.49504200078081,
+        54.566497999985586,
+        54.13890999989235,
+        54.66167899976426
+      ],
+      "step_contended": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "stall_ms": [],
+      "phase_two_ms": [],
+      "snapshot_bytes": [],
+      "snapshot_shard_counts": []
+    },
+    "dcp_plain_async": {
+      "arm": "dcp_plain_async",
+      "steps": 6,
+      "commit_every_steps": 3,
+      "commits": 2,
+      "skipped_in_flight": 0,
+      "step_ms": [
+        53.83018500106118,
+        54.31178799881309,
+        54.237062999163754,
+        61.84751499858976,
+        115.52239499906136,
+        64.88663400159567
+      ],
+      "step_contended": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "stall_ms": [
+        3324.8177980003675,
+        2816.5542210008425
+      ],
+      "phase_two_ms": [
+        18563.96750299973,
+        18032.247655999527
+      ],
+      "snapshot_bytes": [
+        1952856350,
+        1952856350
+      ],
+      "snapshot_shard_counts": [
+        2,
+        2
+      ]
+    },
+    "sealpoint_async": {
+      "arm": "sealpoint_async",
+      "steps": 6,
+      "commit_every_steps": 3,
+      "commits": 1,
+      "skipped_in_flight": 1,
+      "step_ms": [
+        57.16842100082431,
+        55.17367699940223,
+        54.419412999777705,
+        1933.4166170010576,
+        57.04851200061967,
+        57.53097200067714
+      ],
+      "step_contended": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "stall_ms": [
+        2481.7604289983137,
+        2658.134594999865
+      ],
+      "phase_two_ms": [
+        24732.41367999981
+      ],
+      "snapshot_bytes": [
+        1952856345,
+        1952856345
+      ],
+      "snapshot_shard_counts": [
+        2,
+        2
+      ]
+    }
+  },
+  "analysis": {
+    "baseline_step_ms": 54.36060533338605,
+    "interval_s_measured": 0.16308181600015814,
+    "arms": {
+      "train_only": {
+        "n_steps": 6,
+        "mean_step_ms": 54.36060533338605,
+        "mean_step_uncontended_ms": 54.36060533338605,
+        "mean_step_contended_ms": null,
+        "n_contended_steps": 0,
+        "commits": 0,
+        "skipped_in_flight": 0,
+        "stall_ms_mean": null,
+        "phase_two_ms_mean": null,
+        "snapshot_bytes_measured": null,
+        "snapshot_gib_measured": null,
+        "snapshot_shards": null
+      },
+      "dcp_plain_async": {
+        "n_steps": 6,
+        "mean_step_ms": 67.43926333304746,
+        "mean_step_uncontended_ms": 54.12634533301267,
+        "mean_step_contended_ms": 80.75218133308226,
+        "n_contended_steps": 3,
+        "commits": 2,
+        "skipped_in_flight": 0,
+        "stall_ms_mean": 3070.686009500605,
+        "phase_two_ms_mean": 18298.10757949963,
+        "snapshot_bytes_measured": 1952856350,
+        "snapshot_gib_measured": 1.818739203736186,
+        "snapshot_shards": 2,
+        "measured_overhead_pct_at_run_interval": 24.059073513717923,
+        "contention_factor": 1.48549084098384
+      },
+      "sealpoint_async": {
+        "n_steps": 6,
+        "mean_step_ms": 369.1262686670598,
+        "mean_step_uncontended_ms": 55.58717033333475,
+        "mean_step_contended_ms": 682.6653670007848,
+        "n_contended_steps": 3,
+        "commits": 1,
+        "skipped_in_flight": 1,
+        "stall_ms_mean": 2569.9475119990893,
+        "phase_two_ms_mean": 24732.41367999981,
+        "snapshot_bytes_measured": 1952856345,
+        "snapshot_gib_measured": 1.8187391990795732,
+        "snapshot_shards": 2,
+        "measured_overhead_pct_at_run_interval": 579.0326678727354,
+        "contention_factor": 12.558089866992704
+      }
+    },
+    "derived_interval_curve": {
+      "_warning": "DERIVED, NOT MEASURED. Each row applies the model overhead(I) = (stall + phase_two*(f-1))/I for the async arm and (stall + phase_two)/I for the synchronous arm, to a measured stall, a measured phase-two duration, and a measured contention factor. Never report a derived row as a measurement.",
+      "model_async": "(stall_ms + phase_two_ms * (f - 1)) / interval",
+      "model_sync": "(stall_ms + phase_two_ms) / interval",
+      "model_dcp_plain": "stall_ms / interval",
+      "inputs": {
+        "stall_async_ms": 2569.9475119990893,
+        "phase_two_async_ms": 24732.41367999981,
+        "contention_factor": 12.558089866992704,
+        "stall_sync_ms": null,
+        "phase_two_sync_ms": null,
+        "stall_dcp_plain_ms": null
+      },
+      "rows": [
+        {
+          "interval_s": 60.0,
+          "async_overhead_pct": 480.715679088461
+        },
+        {
+          "interval_s": 300.0,
+          "async_overhead_pct": 96.14313581769221
+        },
+        {
+          "interval_s": 900.0,
+          "async_overhead_pct": 32.04771193923074
+        },
+        {
+          "interval_s": 3000.0,
+          "async_overhead_pct": 9.61431358176922
+        }
+      ],
+      "interval_s_for_3pct_async": 9614.31358176922
+    },
+    "security_price": {
+      "_what": "cost of confidentiality and freshness: sealpoint_async minus dcp_plain_async, same workload, same snapshot, both persisting off the training thread",
+      "stall_delta_ms": -500.73849750151567,
+      "phase_two_delta_ms": 6434.30610050018,
+      "contention_factor_sota": 1.48549084098384,
+      "contention_factor_sealpoint": 12.558089866992704,
+      "overhead_numerator_ms_sealpoint": 288429.4074530766,
+      "overhead_numerator_ms_sota": 11954.249646684659,
+      "overhead_ratio_sealpoint_over_sota": 24.127771794783325,
+      "rows": [
+        {
+          "interval_s": 60.0,
+          "sota_overhead_pct": 19.923749411141095,
+          "sealpoint_overhead_pct": 480.715679088461,
+          "extra_points": 460.7919296773199
+        },
+        {
+          "interval_s": 300.0,
+          "sota_overhead_pct": 3.9847498822282192,
+          "sealpoint_overhead_pct": 96.14313581769221,
+          "extra_points": 92.15838593546398
+        },
+        {
+          "interval_s": 900.0,
+          "sota_overhead_pct": 1.3282499607427398,
+          "sealpoint_overhead_pct": 32.04771193923074,
+          "extra_points": 30.719461978487992
+        },
+        {
+          "interval_s": 3000.0,
+          "sota_overhead_pct": 0.3984749882228219,
+          "sealpoint_overhead_pct": 9.61431358176922,
+          "extra_points": 9.215838593546398
+        }
+      ]
+    }
+  },
+  "caveats": [
+    "Benchmark objects were written to gs://sealpoint-rq1-PROJECT_ID-uc1/fsdp-rq1e/ and are NOT deleted by this run. Remove them with GCSStore.delete or an object lifecycle rule; they are benchmark debris, not checkpoints.",
+    "Commit epoch taken from the ledger as 1 rather than the default 0, because the anchor already holds that epoch. Pass --epoch to override.",
+    "async arm skipped 1 commit(s) because the previous one was still in flight. The run interval is shorter than a commit, so the MEASURED overhead at the run interval understates the requested cadence. The derived curve is unaffected, because it is built from per-commit costs rather than from the cadence.",
+    "world_size is 1, so FSDP sharded nothing and the per-rank state is the whole model. The evaluation's testbed is two instances; a single-rank run is a smoke test.",
+    "FSDP ran SHARD_GRAD_OP (ZeRO-2), so parameters are resident on every rank and only the optimizer state and gradients are sharded. The per-rank CHECKPOINT is therefore parameters plus a sharded optimizer state, which is what the measured snapshot bytes report. FULL_SHARD was measured at about 87 s per step for 1.5B parameters on this platform, where every collective crosses a 25 Gbps link, which is a finding about the platform and the reason this run uses ZeRO-2.",
+    "Collective watchdog timeout raised to 600 s from PyTorch's 600 s default. A run of this benchmark ABORTED at the default with an _ALLGATHER_BASE that waited 600 s. That was first attributed to the checkpoint upload starving the collective, and that attribution is WITHDRAWN: cross-node NCCL here measures about 9 MiB/s against a 25 Gbps link with no checkpoint traffic present at all (results_raw/nccl_collective_rate_gcp.json), which explains the timeout on its own. No upload-versus-collective contention has been measured. At world size 1 this note does not apply, because there are no cross-node collectives.",
+    "Overhead is the training-throughput penalty. It is NOT stall divided by interval, which can be made arbitrarily small by lengthening the interval and would measure the interval rather than the system."
+  ]
+}

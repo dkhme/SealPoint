@@ -1,0 +1,95 @@
+{
+ "fits": {
+  "_what": "ordinary least squares against measured per-rank state size in GiB, over the runs whose contention factor was not withheld by the guard",
+  "phase_two": {
+   "implied_rate_mib_per_s": 84.83561336839163,
+   "intercept_ms": -3213.1353697137383,
+   "n": 3,
+   "r_squared": 0.9976897899349235,
+   "slope_ms_per_gib": 12070.402503643896
+  },
+  "stall": {
+   "implied_rate_mib_per_s": 715.7835181351334,
+   "intercept_ms": -388.21386907948727,
+   "n": 3,
+   "r_squared": 0.9986699842902071,
+   "slope_ms_per_gib": 1430.600138248333
+  }
+ },
+ "inputs": [
+  "fsdp_overhead_124m_longrun_gcp.json",
+  "fsdp_overhead_608m_gcp.json",
+  "fsdp_overhead_1p5b_gcp.json"
+ ],
+ "rows": [
+  {
+   "baseline_step_ms": 54.8290732141099,
+   "chunk_bytes": null,
+   "commits": 2,
+   "contention_factor": 1.325400341510031,
+   "contention_withheld": null,
+   "crossover_s_for_3pct": 247.38036652726115,
+   "file": "fsdp_overhead_124m_longrun_gcp.json",
+   "overhead_pct_at_300s": 2.4738036652726114,
+   "parameters": 162643968,
+   "phase_two_ms": 14960.01187100046,
+   "plain_overhead_pct_at_300s": null,
+   "plain_phase_two_ms": 20700.94327100105,
+   "plain_stall_ms": 3019.485426999381,
+   "preset": "124m",
+   "seal_workers": 24,
+   "security_price_points_at_300s": 1.0112852995507469,
+   "shards": 2,
+   "skipped_in_flight": 0,
+   "stall_ms": 2553.418024000166,
+   "state_gib_expected": 1.81768798828125,
+   "state_gib_measured": 1.8187392018735409
+  },
+  {
+   "baseline_step_ms": 183.9015478196804,
+   "chunk_bytes": 1073741824,
+   "commits": 5,
+   "contention_factor": 1.1373532015921144,
+   "contention_withheld": null,
+   "crossover_s_for_3pct": 681.211703502233,
+   "file": "fsdp_overhead_608m_gcp.json",
+   "overhead_pct_at_300s": 6.812117035022331,
+   "parameters": 608483328,
+   "phase_two_ms": 84337.09295300105,
+   "plain_overhead_pct_at_300s": null,
+   "plain_phase_two_ms": 73711.5003236002,
+   "plain_stall_ms": 9390.781769599926,
+   "preset": "608m",
+   "seal_workers": 24,
+   "security_price_points_at_300s": 3.1035289792176677,
+   "shards": 8,
+   "skipped_in_flight": 0,
+   "stall_ms": 8852.38137500055,
+   "state_gib_expected": 6.800331115722656,
+   "state_gib_measured": 6.801716458983719
+  },
+  {
+   "baseline_step_ms": 466.1989610019955,
+   "chunk_bytes": 1073741824,
+   "commits": 5,
+   "contention_factor": 1.1277308189860977,
+   "contention_withheld": null,
+   "crossover_s_for_3pct": 1761.927793680817,
+   "file": "fsdp_overhead_1p5b_gcp.json",
+   "overhead_pct_at_300s": 17.61927793680817,
+   "parameters": 1616936960,
+   "phase_two_ms": 213265.04320299954,
+   "plain_overhead_pct_at_300s": null,
+   "plain_phase_two_ms": 187411.97446120024,
+   "plain_stall_ms": 24577.066365800056,
+   "preset": "1.5b",
+   "seal_workers": 24,
+   "security_price_points_at_300s": 8.85265420933423,
+   "shards": 20,
+   "skipped_in_flight": 0,
+   "stall_ms": 25617.315180999867,
+   "state_gib_expected": 18.0706787109375,
+   "state_gib_measured": 18.073066285811365
+  }
+ ]
+}

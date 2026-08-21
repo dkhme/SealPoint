@@ -1,0 +1,43 @@
+# SealPoint -- development and test dependencies
+#
+# Install alongside the runtime deps:
+#     pip install -r requirements.txt -r requirements-dev.txt
+#
+# Nothing here is needed to RUN SealPoint; everything here is needed to
+# CHECK it, which for an artifact whose central claim is a refusal is the
+# more important half.
+
+-r requirements.txt
+
+# --- test runner -----------------------------------------------------------
+# Version as installed and used for the recorded 261-passed run of 2026-08-21.
+#
+# COLLECTION NOTE, updated 2026-08-21. Earlier revisions of this file said the
+# default collection silently missed the modules named `*_test.py` and told you
+# to pass `-o "python_files=test_*.py *_test.py"`. Under the pinned pytest that
+# is no longer true: the plain command and the override both collect 261 tests.
+# The override is harmless if you prefer to keep it.
+# Three `*_test.py` modules (smoke, dcp_roundtrip, sealpool) are standalone
+# scripts with their own main() and contribute no pytest cases; run them with
+# `python -m sealpoint.tests.<name>`.
+pytest==9.1.1
+
+# --- CCF client, needed only to CHECK, never to run ------------------------
+# sealpoint/ccf_anchor.py imports `ccf` lazily so the runtime keeps its
+# stdlib-only property, and it REFUSES rather than accepts when the package is
+# absent. That refusal is the correct behaviour, but it means ten of
+# ccf_anchor_test.py's twenty-three cases FAIL rather than skip without it:
+# without `ccf` the suite reads 251 passed, 10 failed.
+#
+# It declares `cryptography<51,>=46`, which the pinned cryptography==49.0.0 in
+# requirements.txt satisfies, so this adds no version conflict.
+ccf
+
+# --- NOT dependencies, recorded here so nobody goes looking for them --------
+# No linter, formatter, type checker, or coverage tool is pinned, because
+# none is used in this artifact's workflow. Do not add one silently and then
+# report a coverage number the paper cannot back up.
+#
+# The LaTeX toolchain (MiKTeX/pdflatex, bibtex) is NOT a pip dependency and
+# is not installed by these files; see README.md for the build and for the
+# two known upstream Wiley-template quirks.

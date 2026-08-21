@@ -1,0 +1,37 @@
+{
+ "_rate_definition": "buffer bytes over wall time, matching the original probe in results_raw/nccl_collective_rate_gcp.json; NOT a ring-corrected bus bandwidth",
+ "_what": "cross-node NCCL all-reduce, two ranks one GPU each, with the NCCL environment as an explicit variable",
+ "all_reduce": [
+  {
+   "mib_s_buffer_over_time": 14.72,
+   "seconds": 0.068,
+   "size_mib": 1
+  },
+  {
+   "mib_s_buffer_over_time": 9.37,
+   "seconds": 6.8271,
+   "size_mib": 64
+  },
+  {
+   "mib_s_buffer_over_time": 4.99,
+   "seconds": 102.5686,
+   "size_mib": 512
+  }
+ ],
+ "env_mode": "restricted",
+ "host": {
+  "device": "NVIDIA H100 80GB HBM3",
+  "hostname": "sealpoint-w0.us-central1-a.c.PROJECT_ID.internal",
+  "nccl": "2.29.7",
+  "torch": "2.13.0+cu130"
+ },
+ "init_process_group_s": 3.187,
+ "nccl_env_effective": {
+  "NCCL_CUMEM_ENABLE": "0",
+  "NCCL_IB_DISABLE": "1",
+  "NCCL_NET_GDR_LEVEL": "0",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SOCKET_IFNAME": "enp0s6"
+ },
+ "nccl_env_preexisting_in_shell": {}
+}

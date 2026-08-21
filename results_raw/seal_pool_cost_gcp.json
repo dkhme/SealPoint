@@ -1,0 +1,34 @@
+{
+ "_context": {
+  "implied_pre_upload_mib_per_s": 371.0,
+  "rq1h_phase_two_s": 213.3,
+  "rq1h_pre_upload_s": 49.9,
+  "rq1h_state_gib": 18.073,
+  "rq1h_upload_s_measured": 163.4
+ },
+ "_interpretation": "pool_A is the production path. pool_B differs from it in exactly one respect: the ciphertext is written into a shared output block rather than returned through the pool's pipe. A large speedup therefore attributes the gap to the return path and not to the AEAD. Compare both against serial_one_shard scaled by the worker count to see how much of the pool's theoretical parallelism is being realised.",
+ "copy_into_shm": {
+  "mib_per_s": 1692.7528658385436,
+  "seconds": 4.839454220000334
+ },
+ "cpu_count": 26,
+ "pool_A_return_bytes": {
+  "ciphertext_bytes": 8589934720,
+  "mib_per_s": 348.27479748023177,
+  "seconds": 23.5216560580011
+ },
+ "pool_B_return_length": {
+  "ciphertext_bytes": 8589934720,
+  "mib_per_s": 790.5187021120037,
+  "seconds": 10.362816183998802
+ },
+ "serial_one_shard": {
+  "mib_per_s": 474.75598433783443,
+  "seconds": 2.1568975089976448
+ },
+ "shard_bytes": 1073741824,
+ "shards": 8,
+ "speedup_B_over_A": 2.269813112609372,
+ "total_bytes": 8589934592,
+ "workers": 24
+}

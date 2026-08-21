@@ -1,0 +1,38 @@
+{
+  "endpoints": {
+    "/sealpoint/records": {
+      "post": {
+        "js_module": "sealpoint.js",
+        "js_function": "post_record",
+        "forwarding_required": "always",
+        "redirection_strategy": "to_primary",
+        "authn_policies": ["user_cert"],
+        "mode": "readwrite",
+        "openapi": {},
+        "interpreter_reuse": { "key": "singleton_interpreter" }
+      },
+      "get": {
+        "js_module": "sealpoint.js",
+        "js_function": "get_records",
+        "forwarding_required": "sometimes",
+        "redirection_strategy": "none",
+        "authn_policies": ["user_cert"],
+        "mode": "readonly",
+        "openapi": {},
+        "interpreter_reuse": { "key": "singleton_interpreter" }
+      }
+    },
+    "/sealpoint/head": {
+      "get": {
+        "js_module": "sealpoint.js",
+        "js_function": "get_head",
+        "forwarding_required": "sometimes",
+        "redirection_strategy": "none",
+        "authn_policies": ["user_cert"],
+        "mode": "readonly",
+        "openapi": {},
+        "interpreter_reuse": { "key": "singleton_interpreter" }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "app_index": 2,
+  "ccf_version": "7.0.10",
+  "note": "Real CCF 7.0.10 receipt captured on Google Cloud n2d SEV-SNP, 2026-07-30, CCF virtual platform. Used to verify receipt verification offline, with no live service.",
+  "receipt": {
+    "cert": "-----BEGIN CERTIFICATE-----\nMIIB1TCCAVugAwIBAgIRAJ9XyCW0FPVODGY/ehfsOAswCgYIKoZIzj0EAwMwJTEj\nMCEGA1UEAwwaU2VhbFBvaW50IEZyZXNobmVzcyBBbmNob3IwHhcNMjYwNzMwMDg1\nNTU0WhcNMjYwODI5MDg1NTUzWjATMREwDwYDVQQDDAhDQ0YgTm9kZTB2MBAGByqG\nSM49AgEGBSuBBAAiA2IABI5g0PWAiyY6pif3+rwoGUKKn8j1kiM1KIL21xzRc+yS\n7ISqlt8a8Pl9fZRKn4fG5+wSPfh4wNZBxCIc1CUO3Gi96ddh9Fv9Bzl2fmGem+4c\njOg7Y6yUf6mMOEh7rGi9JKNhMF8wDAYDVR0TAQH/BAIwADAdBgNVHQ4EFgQUdcI6\nO2bLKaANHd3wZ3b6q221hcowHwYDVR0jBBgwFoAUCNxRam0k2mZMWLlQcO5jZjz8\n1/swDwYDVR0RBAgwBocEfwAAATAKBggqhkjOPQQDAwNoADBlAjEAom/L7mJM1SGY\ncrHVn9SIaCTiCkRjV5bEDLlqRnm7np8VgV/z7Ko/5YLKCAbd7XZUAjAVmfmA2FFg\nJ4+xj3eKDbQ4wYkvQRWDzaLlpmDAOMGAfROLkT5SUX8PzuUp1LbvCG8=\n-----END CERTIFICATE-----\n",
+    "leaf_components": {
+      "claims_digest": "6f67b0293bbfe80485a4c502aba0c57957b6f98d23ba70dc124afd2cd0b35bec",
+      "commit_evidence": "ce:2.15:fde61ceca4fb052f608d792e8c8850cae70554424826fd6621cab3f7cd5ce4c1",
+      "write_set_digest": "43ac111f26ac3ed6ad6e3be2bac9d21f856a04678d1a5e7caf0761b75d0c3bd2"
+    },
+    "node_id": "3158e363967c72c0d32ed733725be5a734818368385402dbaf650b15a6a447ec",
+    "proof": [
+      {
+        "left": "d2daa9c74d3887eec7b5e4361a91625a878cc9cc30fdb59780bf8bba2021aa7a"
+      },
+      {
+        "left": "59a8180f32d59ca03269f9f3b3d5713656bc438464b88c484e3f80a1979b8a7d"
+      },
+      {
+        "left": "fbebf443cefcf984d7019e36ddde6e56092cdf2b33cbc4fd92965fb07401313d"
+      },
+      {
+        "left": "4147e9392f7465de4e868c332827d51ab408ed8014d2732ef00bb50aad5394fd"
+      }
+    ],
+    "signature": "MGQCMB+FrJSoktkuA/Xlwyyky6fO5qiwpTc8psoUneQvKy6j01hxLdF3/Ha/pKbBicXLSgIwZRbchpuAZIn69T10NUP5t7WtZ5hFb7M0DmVa7HOfvfQsh2fJlsEPh407aLFQfvcz"
+  },
+  "record": {
+    "epoch": 1,
+    "manifest_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "step": 4242,
+    "type": "commit"
+  },
+  "service_identity_pem": "-----BEGIN CERTIFICATE-----\nMIIB6zCCAXKgAwIBAgIRAI/htIJDu0FYyi0ZphsA2ZcwCgYIKoZIzj0EAwMwJTEj\nMCEGA1UEAwwaU2VhbFBvaW50IEZyZXNobmVzcyBBbmNob3IwHhcNMjYwNzMwMDg1\nNTU0WhcNMjYwODI5MDg1NTUzWjAlMSMwIQYDVQQDDBpTZWFsUG9pbnQgRnJlc2hu\nZXNzIEFuY2hvcjB2MBAGByqGSM49AgEGBSuBBAAiA2IABGGuHboRmQDi0oHEAsgM\nOj3SK87DV+gN73m1bXX2Sri3gbJNmejwaEyKh4O0Y68eNGSAvq7KEOXpdCKASNjS\nY4k9+0RcMRHxBPcxD7pYa0dPWzzTNNbaf1+qO990Pq2COaNmMGQwEgYDVR0TAQH/\nBAgwBgEB/wIBATAOBgNVHQ8BAf8EBAMCAoQwHQYDVR0OBBYEFAjcUWptJNpmTFi5\nUHDuY2Y8/Nf7MB8GA1UdIwQYMBaAFAjcUWptJNpmTFi5UHDuY2Y8/Nf7MAoGCCqG\nSM49BAMDA2cAMGQCMHV58UMKSiKyoWfWFSH2/iJbnYxph2K4fZ8K1Arcp02vW6N6\nDfbvfC866w+gigmLWwIwIs/30S+6jOb2e3Q4yTUUPkQMxHzv0LI3ubCdef4Bmp1b\nSnnMdAsteULQLnlJKt9Q\n-----END CERTIFICATE-----\n",
+  "transaction_id": "2.15"
+}

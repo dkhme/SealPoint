@@ -1,0 +1,80 @@
+{
+  "_what": "VM provisioning time, create to SSH-ready. This is the RQ2 denominator term the evaluation withdrew its recovery ratio over. It belongs to the platform, which is a reason to attribute it carefully and not a reason to leave it unmeasured.",
+  "method": "scripts/provision/60_time_provisioning.sh. The clock starts before `gcloud compute instances create` and stops on the first successful SSH command. SSH-ready is a LOWER bound on the provisioning a recovering worker pays: it is the first moment the worker could begin doing anything, and it excludes image pulls, driver setup, and the GPU confidential-compute enablement sequence that follow.",
+  "measured_utc": "2026-07-31T00:54:29Z",
+  "zone": "us-central1-a",
+  "project": "PROJECT_ID",
+  "a3_highgpu_1g_tdx_spot": {
+    "samples": [
+      {
+        "name": "sealpoint-w0",
+        "api_create_s": 42,
+        "create_to_ssh_ready_s": 92,
+        "concurrent_with_another_create": true
+      },
+      {
+        "name": "sealpoint-w1",
+        "api_create_s": 37,
+        "create_to_ssh_ready_s": 79,
+        "concurrent_with_another_create": true
+      },
+      {
+        "name": "sealpoint-prov-p1",
+        "api_create_s": 39,
+        "create_to_ssh_ready_s": 79,
+        "concurrent_with_another_create": false
+      },
+      {
+        "name": "sealpoint-prov-p2",
+        "api_create_s": 38,
+        "create_to_ssh_ready_s": 87,
+        "concurrent_with_another_create": false
+      },
+      {
+        "name": "sealpoint-prov-p3",
+        "api_create_s": 38,
+        "create_to_ssh_ready_s": 79,
+        "concurrent_with_another_create": false
+      }
+    ],
+    "api_create_s": {
+      "n": 5,
+      "mean_s": 38.8,
+      "median_s": 38,
+      "min_s": 37,
+      "max_s": 42,
+      "sd_s": 1.9235384061671346
+    },
+    "create_to_ssh_ready_s": {
+      "n": 5,
+      "mean_s": 83.2,
+      "median_s": 79,
+      "min_s": 79,
+      "max_s": 92,
+      "sd_s": 6.016643582596529
+    }
+  },
+  "n2d_standard_2_sev_snp_spot": {
+    "samples": [
+      {
+        "name": "sealpoint-anchor-0",
+        "api_create_s": 16,
+        "create_to_ssh_ready_s": 88,
+        "concurrent_with_another_create": false
+      }
+    ],
+    "create_to_ssh_ready_s": {
+      "n": 1,
+      "mean_s": 88.0,
+      "median_s": 88,
+      "min_s": 88,
+      "max_s": 88,
+      "sd_s": 0.0
+    }
+  },
+  "caveats": [
+    "Two of the five a3 samples were created concurrently with another create in the same zone and are flagged; the three clean sequential samples are 79, 87 and 79 s, so concurrency did not visibly matter.",
+    "All samples are Spot. flex-start provisioning is a DIFFERENT vehicle with a queue and must never be reported as this number.",
+    "This is SSH-ready, not training-ready. A fresh accelerator image needs a reboot before the H100 confidential-compute sequence succeeds, and installing a CUDA torch build takes minutes more. A recovery that has to build its environment pays far more than this figure; a recovery onto a warm image pays about this."
+  ]
+}

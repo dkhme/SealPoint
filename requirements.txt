@@ -1,0 +1,65 @@
+# SealPoint -- runtime dependencies
+#
+# Versions here are the versions ACTUALLY INSTALLED in the environment the
+# artifact was developed and tested in (Python 3.11.9, Windows), read out of
+# `pip list`, not chosen from a changelog. Where a package is not installed
+# locally it is listed UNPINNED with an explicit note, because pinning a
+# version nobody has run would be a fabricated claim.
+#
+# Dev/test-only packages live in requirements-dev.txt.
+#
+# Install:
+#     python -m venv .venv
+#     . .venv/Scripts/activate        # Git Bash on Windows
+#     # (Linux/macOS: . .venv/bin/activate)
+#     pip install -r requirements.txt -r requirements-dev.txt
+
+# --- sealing and key derivation -------------------------------------------
+# AES-256-GCM-SIV and HKDF-SHA256 (sealpoint/crypto.py) come from here, over
+# OpenSSL. This exact version matters to the measurements: cryptography 49's
+# Rust/pyo3 backend HOLDS THE GIL across AESGCMSIV.encrypt, which is why
+# threaded sealing does not scale and sealpoint/sealpool.py uses worker
+# PROCESSES instead (docs/notes.md, "First measured findings"). A different
+# version may have different threading behaviour -- if you change this pin,
+# re-run scripts/probe_seal_parallelism.py before trusting any RQ1 number.
+cryptography==49.0.0
+
+# --- PyTorch Distributed Checkpoint ---------------------------------------
+# sealpoint/storage.py wraps DCP's FileSystemWriter/FileSystemReader.
+#
+# !!! THE +cpu BUILD IS A LOCAL-DEVELOPMENT PIN, NOT THE DEPLOYMENT PIN !!!
+# On the confidential a3-highgpu-1g instance this MUST be the CUDA build of
+# torch 2.13.0, not +cpu. With +cpu installed there is no CUDA device, so
+# sealpoint/bench/cloud_commit.py skips the phase-one GPU->CVM snapshot
+# entirely and says so in its caveats -- which means RQ1's phase-one term
+# and RQ5's evacuation numbers simply do not exist from a +cpu run. Install
+# the CUDA wheel on the instance and confirm `torch.cuda.is_available()`
+# BEFORE burning paid instance time on a benchmark.
+#
+# The +cpu wheel is not on PyPI proper; it comes from PyTorch's CPU index:
+#     pip install torch==2.13.0+cpu --index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0+cpu
+
+# --- deployment object store ----------------------------------------------
+# sealpoint/gcs_store.py (Cloud Storage realization of the ObjectStore
+# interface). OPTIONAL LOCALLY: the module imports google.cloud.storage
+# lazily -- an AST check in sealpoint/tests/test_gcs_store.py pins that
+# guarantee -- so the whole security core and 125 of the 127 tests run on a
+# machine that has never installed the cloud SDK. The 2 tests that need the
+# real library SKIP CLEANLY with a stated reason; they do not fail.
+#
+# NOT PINNED, deliberately: this package is NOT installed in the development
+# environment, so there is no tested version to pin. Pin it on the instance
+# at whatever version you install there, and record that version in the run
+# provenance alongside the RQ1 upload numbers.
+google-cloud-storage
+
+# --- real freshness anchor client -----------------------------------------
+# sealpoint/ccf_anchor.py's _RequestsTransport (lazy import) talks HTTPS to
+# the self-hosted CCF service on the three n2d SEV-SNP CVMs.
+#
+# NOT PINNED, and NOT installed in the development environment either: the
+# CCF client has only ever been exercised against a fake transport, never
+# against a live service (docs/plan.md). Nothing in the test suite needs
+# this package. Install and pin it when the anchor bring-up happens.
+requests

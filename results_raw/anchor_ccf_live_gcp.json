@@ -1,0 +1,65 @@
+{
+  "provenance": {
+    "ccf_platform": "Virtual (CCF_PLATFORM_OVERRIDE=Virtual)",
+    "ccf_version": "7.0.10",
+    "date": "2026-07-30",
+    "guest_attestation": "SEV-SNP active in guest (VMPL0, /dev/sev-guest present); CCF itself not hardware-attested in virtual mode",
+    "host": "3x n2d-standard-2, --confidential-compute-type=SEV_SNP, AMD Milan",
+    "zones": [
+      "us-central1-a",
+      "us-central1-b",
+      "us-central1-c"
+    ]
+  },
+  "quorum_of_three_independent_services": {
+    "independent_domains": 1,
+    "independent_domains_note": "three zones of ONE provider is ONE trust domain; labelled identically on purpose so the count is not inflated",
+    "insertion_fork_detected": false,
+    "insertion_fork_note": "a record injected into ONE member's independent ledger, giving it 14 records against the others' 13, was NOT detected. See FINDING-1 in docs/gcp_p1_p6_report.md.",
+    "per_member_append_ms": {
+      "anchor-0": 576,
+      "anchor-1": 317,
+      "anchor-2": 229,
+      "note": "single sample each, includes first-connection TLS setup"
+    },
+    "quorum_append": {
+      "mean_ms": 908,
+      "median_ms": 909,
+      "n": 5,
+      "note": "read from the run output; the raw per-sample list was written outside the container mount and not retained. Re-run to persist samples before quoting a distribution.",
+      "raw_samples_persisted": false
+    },
+    "threshold": 2
+  },
+  "replicated_3node_single_service": {
+    "append_to_committed_ms": {
+      "max_ms": 238.36,
+      "mean_ms": 200.54,
+      "median_ms": 187.15,
+      "min_ms": 134.91,
+      "n": 30,
+      "p95_ms": 234.57
+    },
+    "receipt_fetch_ms": {
+      "max_ms": 101.57,
+      "mean_ms": 98.68,
+      "median_ms": 98.56,
+      "min_ms": 97.07,
+      "n": 30,
+      "p95_ms": 100.2
+    },
+    "receipt_verify_ms": {
+      "max_ms": 6.23,
+      "mean_ms": 1.86,
+      "median_ms": 1.71,
+      "min_ms": 1.58,
+      "n": 30,
+      "p95_ms": 1.84
+    }
+  },
+  "single_member_revert_to_genesis": {
+    "detail": "anchor divergence detected: members report different latest commits {'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0@50000': ['anchor-0', 'anchor-1'], 'none': ['anchor-2']}. At least one anchor has been rolled back or forked.",
+    "detected": true,
+    "mode": "AnchorDivergence"
+  }
+}
