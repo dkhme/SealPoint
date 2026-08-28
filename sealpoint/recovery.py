@@ -61,10 +61,10 @@ def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
             unseal_workers: int | None = None) -> RecoveredState:
     """Algorithm 2, line by line. Raises RollbackRefused on any failure.
 
-    `job_key` stands for the K_J that Cloud KMS releases only against the
-    attestation policy; in deployment the KMS release happens between the
-    receipt verification and the key derivation below, and a worker that
-    fails attestation never reaches this function with a key.
+    `job_key` is supplied at entry. The protocol places release after the
+    receipt/history/manifest checks, but this rank-local API does not implement
+    that orchestration or attestation gate; callers in the measured deployment
+    obtain K_J through IAM before entering this function.
 
     `unseal_workers` sizes the unsealing pool: None auto-sizes it, and 1
     forces the serial path, which exists so the two can be measured

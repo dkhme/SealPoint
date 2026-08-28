@@ -12,9 +12,10 @@
 Run:  python -m sealpoint.adversarial.harness      (from the SealPoint/ dir)
 
 Output: a readable table on stdout and, by default,
-`results_raw/adversarial_results.json` with one record per attack plus the
+`results_raw/adversarial_results.json` with one record per case plus the
 run timestamp and sealpoint.__version__. Exit status is 0 only if SealPoint
-refused every gated attack, so the harness can gate CI.
+met the expected security outcome for every gated case, so the harness can
+gate CI.
 
 `--out PATH` and `--force`
 --------------------------
@@ -43,22 +44,25 @@ flips bits, rewrites manifest pointers, and redirects workers to a cloned
 ledger. It does not hold K_J and never touches the anchor's identity key --
 those are the two things the threat model denies it.
 
-Every attack is executed twice, once against SealPoint and once against the
+Every case is executed twice, once against SealPoint and once against the
 freshness-free baseline of `sections/04_design_pipeline.tex` ("Strawman 2:
 sealed but unanchored"). The two systems get separate buckets holding the
 same commit history over the same plaintexts, and the SAME operator action
 is applied to each bucket, expressed in each system's own naming of "the
-current checkpoint". The baseline is a FAIR comparator, not a strawman: it
+current checkpoint". For the freshness cases, the baseline is a FAIR
+comparator, not a strawman: it
 performs every integrity check SealPoint performs -- manifest
 content-addressing, manifest internal consistency, per-shard SHA-256,
 Merkle root over the fetched set, and AEAD tag verification under the
-coordinate-binding AAD -- and differs in exactly one respect: it has no
+coordinate-binding AAD -- and differs in the relevant respect: it has no
 anchor, so nothing tells it whether the manifest it was handed is the
-newest one. That single difference is the price of G3, which is what RQ4
-is trying to isolate. Consequently the baseline correctly REFUSES the
+newest one. Consequently the baseline correctly REFUSES the
 integrity-class attacks (bit flip, deletion, cross-commit mixing) and
-accepts every freshness-class attack; a comparator that fell over on the
-integrity attacks would prove nothing about freshness.
+accepts every freshness-class attack; a comparator that failed the
+integrity attacks would prove nothing about freshness. The nonce-harvest
+case is deliberately orthogonal: its variant uses a long-lived key to expose
+the key-schedule contrast. An unanchored design could instead derive a fresh
+per-run salt, so that case is not evidence for the causal effect of anchoring.
 
 A vulnerability this harness found, and the fix
 -----------------------------------------------
@@ -103,9 +107,9 @@ them:
                                    -> DETECTED (AnchorDivergence). GATED.
   anchor_rollback_all_members      2-of-3 quorum, ALL 3 reverted
                                    -> NOT detected, and correctly so:
-                                   the paper's G3 holds only while one
-                                   member lies outside the adversary's
-                                   reach (§6 case iv, §10). Reported as
+                                   the paper's comparator condition holds
+                                   only while no controlled coalition can
+                                   supply k agreeing replies. Reported as
                                    a STATED RESIDUAL, never as a
                                    refusal, never as a failure.
   single_anchor_rollback_baseline  1 anchor, no quorum, 1 reverted
@@ -116,8 +120,8 @@ them:
 
 Three rules keep these honest, and they are the reason the schema grew:
 
-1. `scope`. Only `scope == "gated"` scenarios enter the refusal rate and
-   the exit status. The other two carry `expected_outcome="undetected"`
+1. `scope`. Only `scope == "gated"` scenarios enter the gated outcome count
+   and the exit status. The other two carry `expected_outcome="undetected"`
    and are printed and stored apart. They cannot be counted as refusals
    (`sealpoint_refused` is False), and they cannot be read as failures
    (the gate does not consider them, and the run asserts each one came
@@ -196,7 +200,7 @@ DEPLOYMENT_NOTE = (
 ROLLBACK_KEEP_RECORDS = 2
 
 # scope values -- see the module docstring, rule 1.
-SCOPE_GATED = "gated"                # must refuse; the exit status covers it
+SCOPE_GATED = "gated"                # expected outcome; exit status covers it
 SCOPE_RESIDUAL = "stated-residual"   # documented out-of-scope for G3
 SCOPE_COMPARATOR = "comparator"      # measures what the quorum buys
 
@@ -221,7 +225,9 @@ class AttackResult:
         RollbackRefused. For the key-schedule attack (nonce harvest) there
         is nothing to refuse -- the objective is a reusable (key, nonce)
         pair -- so it means the harvest yielded none; `refusal_reason`
-        states which sense applies.
+        states which sense applies. The field name is retained for backward
+        compatibility with the committed result schema; for a key-schedule
+        record it denotes a safe outcome, not a recovery refusal.
     baseline_accepted
         True iff the freshness-free comparator accepted the adversary's
         objective (stale state, or a reusable (key, nonce) pair).
@@ -278,7 +284,7 @@ class HonestControl:
 
 # ==========================================================================
 # the freshness-free baseline (paper Section 4, "Strawman 2: sealed but
-# unanchored") -- the comparator that isolates the price of G3
+# unanchored") -- the comparator used for the G3 freshness cases
 # ==========================================================================
 
 class BaselineRefused(Exception):
@@ -306,15 +312,15 @@ class FreshnessFreeBaseline:
       DIFF  no anchor: "the current checkpoint" is whatever the object
             store's mutable pointer says it is, and nothing verifies that
             the pointer, or the manifest it names, is the newest one
-      DIFF  no ledger index, therefore no incarnation number: with no
-            anchor there is nothing to derive one from, so the sealing key
-            is long-lived and the (step, shard) nonce is deterministic
-            under it -- the exact counterfactual of Section 4's
-            nonce-reuse paragraph, which the nonce-harvest scenario
-            exercises.
+      TEST  the nonce-harvest variant deliberately uses a long-lived key,
+            making the (step, shard) nonce deterministic under that key.
+            An unanchored implementation could instead use a fresh per-run
+            salt; this separate variant tests the key-schedule contrast,
+            not the causal effect of omitting the anchor.
 
-    Everything else being equal is the point: when this class accepts and
-    SealPoint refuses, the difference is attributable to G3 alone.
+    For the freshness cases, everything else being equal is the point:
+    when this class accepts and SealPoint refuses, the difference is
+    attributable to the missing freshness anchor.
     """
 
     POINTER = "BASELINE_CURRENT.pointer"   # the store's mutable "latest" ref
@@ -323,7 +329,7 @@ class FreshnessFreeBaseline:
         self._job_key = job_key
         self.job_id = job_id
         self.store = store
-        # No anchor => no incarnation number => one long-lived sealing key.
+        # Deliberate long-lived-key variant for the nonce-harvest probe.
         self.sealer = Sealer(job_key, job_id, epoch=0, incarnation=0)
 
     # -- commit (mirrors pipeline.commit minus the anchored append) --------
@@ -573,10 +579,12 @@ class BaselineWorld(_World):
 
     def commit_unanchored(self, step: int, n_shards: int = 2,
                           variant: str = "") -> list[str]:
-        """The baseline has no anchor, so 'crash before anchoring' is just a
-        crash after upload: the sealed bytes are in the store and the
-        pointer may or may not have been updated. Either way the same
-        long-lived key seals the coordinates again on re-execution."""
+        """For this long-lived-key baseline variant, 'crash before
+        anchoring' is just a crash after upload: the sealed bytes are in the
+        store and the pointer may or may not have been updated. This variant
+        deliberately seals the coordinates under the same key on
+        re-execution; absence of an anchor does not itself require that key
+        schedule."""
         shards = [_payload(step, i) + variant.encode()
                   for i in range(n_shards)]
         names = []
@@ -799,8 +807,9 @@ def attack_nonce_harvest(root: str) -> AttackResult:
 
     Objective: a repeated (key, nonce) pair. SealPoint denies it because the
     second sealing happens under a key derived from the new admission
-    record's ledger index. The baseline, having no ledger, has no
-    incarnation to derive from, so its long-lived key repeats the pair.
+    record's ledger index. The baseline variant deliberately retains one
+    long-lived key, so it repeats the pair; an unanchored design could instead
+    use a fresh per-run salt.
     """
     sp, bl = _build_worlds(root)
 
@@ -1064,9 +1073,9 @@ def attack_anchor_rollback_all_members(root: str) -> AttackResult:
         expected_outcome="undetected", detection_signal=signal,
         operational_error=oper,
         independent_domains=q.independent_domains,
-        deployment_note="STATED RESIDUAL. G3 holds only while one member "
-                        "lies outside the adversary's reach; §10's escape "
-                        "ladder is how that condition is bought. This row "
+        deployment_note="STATED RESIDUAL. Comparator G3 holds only while "
+                        "no controlled coalition can supply k agreeing "
+                        "replies; §10's placement ladder buys that condition. This row "
                         "is not a refusal and not a failure.",
         detail="all 3 members reverted to the same earlier head; "
                f"members now report {_member_beliefs(paths)}")
@@ -1075,7 +1084,7 @@ def attack_anchor_rollback_all_members(root: str) -> AttackResult:
 def attack_single_anchor_rollback_baseline(root: str) -> AttackResult:
     """The same revert against ONE anchor with no quorum. Silently
     accepted -- this is the comparator that isolates what the quorum
-    buys, as the freshness-free baseline isolates what the anchor buys."""
+    buys, as the freshness cases above isolate what the anchor buys."""
     from sealpoint.anchor import CommitRecord
 
     os.makedirs(root, exist_ok=True)
@@ -1222,7 +1231,10 @@ def _table(results: list[AttackResult]) -> str:
                              else "ACCEPTED"))
         else:
             baseline = "accepted" if r.baseline_accepted else "refused"
-            verdict = "REFUSED" if r.sealpoint_refused else "ACCEPTED"
+            if r.attack_class == "key-schedule":
+                verdict = ("NO REUSE" if r.sealpoint_refused else "REUSED")
+            else:
+                verdict = "REFUSED" if r.sealpoint_refused else "ACCEPTED"
         lines.append(
             f"{r.attack:<44} {r.attack_class:<13} "
             f"{verdict:<10} {baseline:<10} "
@@ -1258,7 +1270,7 @@ def _default_out_path() -> str:
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="python -m sealpoint.adversarial.harness",
-        description="RQ4 adversarial harness: every attack scenario run "
+        description="RQ4 adversarial harness: every adversarial case run "
                     "against SealPoint and against the freshness-free "
                     "baseline, plus the false-refusal control.")
     ap.add_argument(
@@ -1321,7 +1333,10 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
-    refused = sum(1 for r in gated if r.sealpoint_refused)
+    refusal_cases = [r for r in gated if r.attack_class != "key-schedule"]
+    refused = sum(1 for r in refusal_cases if r.sealpoint_refused)
+    key_schedule = [r for r in gated if r.attack_class == "key-schedule"]
+    key_schedule_safe = sum(1 for r in key_schedule if r.sealpoint_refused)
     freshness = [r for r in gated if r.attack_class == "freshness"]
     bl_accepted_freshness = sum(1 for r in freshness if r.baseline_accepted)
     bl_accepted_stale = sum(1 for r in gated
@@ -1349,7 +1364,10 @@ def main(argv: list[str] | None = None) -> int:
     misdocumented = [r for r in (gated + ungated)
                      if not r.matches_documentation]
     print()
-    print(f"SealPoint refused          : {refused}/{len(gated)} gated attacks")
+    print(f"Recovery/comparator refusals: {refused}/"
+          f"{len(refusal_cases)} refusal cases")
+    print(f"Key-schedule probes safe   : {key_schedule_safe}/"
+          f"{len(key_schedule)} probes")
     print(f"Baseline accepted          : {bl_accepted_freshness}/"
           f"{len(freshness)} freshness-class attacks, of which "
           f"{bl_accepted_stale} loaded genuinely stale state")
@@ -1372,14 +1390,21 @@ def main(argv: list[str] | None = None) -> int:
         "results": [_record(r) for r in gated],
         "known_gaps": [_record(r) for r in gaps],
         # Stored apart from `results` so no reader can sum them into a
-        # refusal rate. Each carries expected_outcome="undetected".
+        # gated outcome rate. Each carries expected_outcome="undetected".
         "anchor_rollback_ungated": [_record(r) for r in ungated],
         "anchor_rollback_deployment_note": DEPLOYMENT_NOTE,
         "honest_control": asdict(control),
         "summary": {
+            # Backward-compatible name; these are gated outcomes, not all
+            # recovery refusals because one is a key-schedule probe.
             "attacks": len(gated),
+            "gated_outcomes": len(gated),
+            "refusal_cases": len(refusal_cases),
             "sealpoint_refused": refused,
-            "sealpoint_refusal_rate": round(refused / len(gated), 4),
+            "sealpoint_refusal_rate": round(
+                refused / max(len(refusal_cases), 1), 4),
+            "key_schedule_probes": len(key_schedule),
+            "key_schedule_safe": key_schedule_safe,
             "freshness_attacks": len(freshness),
             "baseline_accepted_freshness_attacks": bl_accepted_freshness,
             "baseline_loaded_genuinely_stale_state": bl_accepted_stale,
@@ -1412,14 +1437,15 @@ def main(argv: list[str] | None = None) -> int:
             got = "refused" if r.sealpoint_refused else "undetected"
             print(f"  {r.attack}: expected {r.expected_outcome}, got {got}")
         return 3
-    if refused != len(gated):
-        print("\nFAILED: SealPoint did not refuse every gated attack.")
+    if (refused != len(refusal_cases)
+            or key_schedule_safe != len(key_schedule)):
+        print("\nFAILED: SealPoint did not meet every gated security outcome.")
         return 1
     if bl_refused_integrity != len(integrity):
         print("\nFAILED: the baseline is not a fair comparator -- it failed "
               "an integrity attack it should have caught.")
         return 2
-    print("\nPASSED: SealPoint refused 100% of gated attacks.")
+    print("\nPASSED: SealPoint met 100% of gated security outcomes.")
     return 0
 
 

@@ -12,6 +12,129 @@ was 2026-07-30 and predates all of them. Individual rows carry later dates, and
 this header is the date of the last full recompilation rather than of the last
 edit.
 
+### Authoritative Round 4 scope (2026-08-28; frozen cloud evidence)
+
+This block supersedes Round 3 and every broader historical row below. No cloud
+experiment was rerun; local client/test hardening does not alter a measured
+value.
+
+- **Claim shape:** SealPoint specifies group recovery and implements its
+  two-phase commit and rank-local, single-service core. G3 is explicitly
+  ledger-relative: the provider is adversarial outside the named trusted
+  service functions, while consistent rollback of that provider-operated
+  service remains outside the realised guarantee.
+- **Attack accounting:** eight single-service cases end in recovery refusal; a
+  ninth key-schedule probe produces no repeated key--nonce pair; the separate
+  comparator refuses one divergent-head case. These are ten gated outcomes and
+  nine refusals. The baseline accepts six: five freshness cases, three loading
+  stale state, plus its orthogonal long-lived-key case. An unanchored design can
+  use a per-run salt, so the sixth is not attributed to absence of the anchor.
+  `results_raw/adversarial_results_accounting.json` derives this split from the
+  frozen run without changing or rerunning it.
+- **G4:** attested membership and the placement of key release after history and
+  manifest verification are target deployment requirements. The rank-local API
+  receives an already released key; measured callers use IAM and unbound
+  evidence.
+- **Client hardening:** the CCF client now refuses a missing/zero claims digest
+  and any gap in history indices through the receipt. Correctness of the
+  service-authenticated record values remains an application-contract
+  assumption. The client pins the service identity, not a separate governance
+  digest.
+- **Partial RQ2 composition:** the pooled bar is a projected scenario, not the
+  current pipeline measured at 21 GiB. `scripts/rq2_ratio.py` now reproduces
+  75.36/283.12 s (26.62%) and 49.65/257.41 s (19.29%) from the retained inputs;
+  the frozen derived JSON remains historical.
+- **Component provenance:** the two-principal episode files directly establish
+  distinct CPU VM identities and IAM principals. TDX was requested by the
+  provisioning path, but those same files retain neither an API confidential-VM
+  flag nor a quote.
+- **Artifact consistency:** the public README, dependency list, and comparator
+  self-description are brought to this scope. CCF 7.0.10 is a required receipt-
+  verification dependency.
+
+### Authoritative Round 3 scope (2026-08-27; frozen evidence)
+
+This block supersedes the Round 2 block and any broader historical row below.
+No cloud job, experiment, benchmark, or test suite was rerun.
+
+- **Protocol versus artifact:** SealPoint specifies a group recovery protocol.
+  The artifact implements two-phase commit and the rank-local, single-service
+  recovery core; it does not implement end-to-end multi-rank recovery. The
+  prototype bootstraps epoch/incarnation 0 out of band for the initial commit;
+  recovery admissions thereafter receive the service-assigned index.
+- **G1:** the wrapper enforces unique shard indices only within a commit. Using
+  the same `(step,index)` at most once across commits in one incarnation, and
+  allocating disjoint indices across ranks, are caller obligations the artifact
+  does not enforce. AES-GCM-SIV misuse resistance is the fallback.
+- **G3:** freshness is conditional on one service remaining append-only and on
+  its deployed application contract returning a nonzero claims digest over the
+  exact submitted record plus complete, correct service-authenticated ordered
+  history through the admission index. At Round 3 the client did not enforce
+  nonzero/completeness; Round 4 now rejects zero digests and index gaps. The
+  append orders records, not active execution.
+- **G4:** the ledger commits caller-submitted membership and evidence digests; it
+  authenticates their bytes and order, not evidence validity or binding to key
+  holders. Attestation-bound evidence and key release remain target-only. The
+  measured path obtains unbound evidence and authorises release through IAM.
+- **Attack evidence:** nine gated attacks apply to and are refused by the
+  single-service path. One separate divergent-head attack is refused by the
+  three-service comparator. The total remains ten; the freshness-free baseline
+  accepts six, and the 25 honest controls are single-service recoveries.
+- **Partial RQ2 composition:** both 21 GiB bars include provisioning, download,
+  unsealing, hashing, quote read, GPU evidence, key release, and exact receipt
+  verification; both exclude anchor append, authenticated-history query, and
+  re-sharding. Frozen arithmetic is original: 75.4 s crypto/evidence and 283.1 s
+  total (27%); pooled: 33.5 s unseal, 49.6 s crypto/evidence, and 257.4 s total
+  (19%). The retained script/derived JSON is stale because it predates the fixed
+  pooled setup term and GPU-evidence addition; it remains frozen and must not be
+  treated as authoritative. The largest timed recovery remains 1.82 GiB.
+- **Component evidence:** all Paper A GPU measurements use
+  `a3-highgpu-1g`; no Paper A experiment composes multi-GPU recovery. The
+  CPU/Gloo test-double run establishes DCP load/trajectory only: rank 0 received
+  incarnation 2, rank 1 incarnation 1, and no post-load group commit ran. The
+  live-anchor attempt fails because each rank submits an admission.
+- **Conditional destruction bound:** while the latest anchored manifest and all
+  named objects survive, loss is bounded by the achieved commit interval plus
+  phase two of an interrupted commit. Total erasure is unbounded availability
+  loss.
+- **Related work:** the full SENTRA preprint describes secret-shared state, a
+  versioned enclave KVS, DPSS resharing, and collective attestation. Its evaluated
+  prototype is CPU/Intel SGX, not a GPU checkpoint path, and implements only
+  part of its distributed committee-selection protocol.
+- **Author/hardware holds:** the provider/control-plane threat allocation and
+  the dated Spot/flex-start wording are intentionally unchanged. They require an
+  author threat decision and hardware/platform re-verification, respectively.
+
+### Round 2 salvage scope (2026-08-26; no new experiment)
+
+This section supersedes any broader wording in historical rows below.
+
+- **Implemented result:** recovery through one replicated CCF service. An exact
+  receipt authenticates the admission append; an authenticated ordered-history
+  query supplies the records through that index; recovery chooses the latest
+  commit preceding the append. The append orders records, not active execution.
+- **Open extensions:** the three-service comparator can fail closed on divergent
+  heads but supplies no canonical incarnation and has no successful recovery
+  path; attestation-gated key release is specified, whereas the measured release
+  is IAM-authorised.
+- **G2 scope:** the anchor protects integrity and completeness of the objects
+  declared by its manifest. Multi-rank fragment metadata is collected through
+  the adversarial object store without authenticating an expected-rank roster, so
+  contribution completeness is not established. The same multi-rank caller must
+  allocate globally disjoint nonce indices; the aggregator does not enforce it.
+- **Evaluation scope:** the five membership-name and five two-principal episodes
+  are sequential episodes on a shared ledger. They are respectively a logical
+  name transition on one A3 and a CPU-only two-TDX-principal commit. The
+  world-size-change result is one CPU/Gloo run using the real object store and a
+  test-double anchor. They are component drills, not a composed execution.
+- **Recovery composition:** 19% and 27% are two illustrative serial scenario
+  compositions for a configured 21 GiB state. They include admission evidence;
+  they are neither an end-to-end measurement, an uncertainty interval, nor an
+  upper bound. The largest timed recovery remains 1.82 GiB.
+- **Removed from Paper A:** the companion study's 1.88% throughput claim and the
+  Cost-in-Brief subsection are not load-bearing evidence for this manuscript.
+  Volatile source-line and test-count claims were also removed.
+
 ### What moved on 2026-08-11 (audit pass, no new measurement)
 
 The cells below were **weaker or staler than the manuscript they audit**, which is
@@ -22,7 +145,7 @@ claiming more is entitled to disbelieve the paper. Corrected:
 
 | Cell | Was | Now |
 |---|---|---|
-| RQ2 row, and the RQ2 bullet in the NOT YET list | "NOT YET as a ratio"; "what remains unmeasured is the object-store **read** rate alone" | the read rate was measured 2026-07-31 (`download_rate_gcp.json`); the ratio is stated in the paper as 19 to 26%, as **arithmetic over four measured rates plus two constants** on a **configured** 21 GiB state |
+| RQ2 row, and the RQ2 bullet in the NOT YET list | "NOT YET as a ratio"; "what remains unmeasured is the object-store **read** rate alone" | the read rate was measured 2026-07-31 (`download_rate_gcp.json`); the ratio is stated in the paper as 19 to 27%, as **arithmetic over four measured rates plus two constants** on a **configured** 21 GiB state |
 | A1 | "PARTIAL ... what is not yet demonstrated is the below 3 percent at a 5-minute interval figure" | **met at 1.00 GiB in 3 of 3 replicates at 1.88%**, on the boundary at 1.82, missed above |
 | A3 | "0/20 false refusals" | **0/25**: twenty in process and five against the live anchor |
 | RQ4 claim | "0/20 false refusals" | same correction |
@@ -68,7 +191,7 @@ them to N=5 and adds the two timings D8 records as null.
   are therefore measured, provisioning at 83 s over five samples and the read rate
   directly, and the paper states the ratio. What is still NOT YET is a different
   thing, and it is stated in the RQ2 row below: **no 21 GiB recovery was ever
-  performed.** The 19 to 26% is `scripts/rq2_ratio.py` arithmetic over four
+  performed.** The 19 to 27% is `scripts/rq2_ratio.py` arithmetic over four
   measured rates plus two constants, applied to a **configured** state size, and
   the largest recovery **timed** end to end is 1.82 GiB in 20.3 s. A 34.55 GiB
   state was recovered byte-exactly but not timed as a composition, so "the largest
@@ -182,11 +305,11 @@ All commands below run today, on any machine.
 
 | # | Claim | Evidence | Status |
 |---|---|---|---|
-| G1 | State confidentiality: sealed shards leak no plaintext; no `(key, nonce)` pair ever seals two plaintexts, including across crash-forced re-execution | 22 tests; harness `nonce_harvest_crash_between_upload_and_anchor` proves no repeat across 14 sealed objects, while the comparator reuses 2 pairs | **SUPPORTED** |
-| G2 | State integrity and set-completeness: any modification, any missing shard, any cross-checkpoint mix-and-match is detected before recovered state reaches the training loop | 29 tests incl. exhaustive single-bit-flip over a whole ciphertext, hand-computed Merkle known-answers, CVE-2012-2459 promotion-versus-duplication; harness refuses all 3 integrity attacks | **SUPPORTED** |
-| G3 | Rollback freshness: a checkpoint accepted at recovery is the most recently committed one | 24 tests incl. the Section 6 four-case analysis; harness refuses rollback-by-1, rollback-by-4, replayed manifest, cloned ledger, replayed admission receipt. **P1 additionally exercised the pinned-identity and cloned-ledger refusals against a live CCF 7.0.10 service identity**, not only against the test double's identity model. | **SUPPORTED**, with FINDING-1 outstanding (below) |
-| G4 | Attested membership: only attested workers obtain the sealing key; membership changes are recorded so composition cannot be equivocated | 15 protocol tests. The deployment realization is now built (P6): two distinct principals each released `K_J` from Cloud KMS on two TDX instances, one was refused at the IAM layer, and both produced a real TDX quote. | **SUPPORTED (scoped)** and the scope matters: the release is authorized by **IAM, not by attestation**. See D4. |
-| G5 | The freshness-free comparator is fair: it performs every integrity check SealPoint performs and differs only in having no anchor, so the gap is attributable to the anchor | 6 fairness tests; harness gate exits non-zero if the comparator ever fails an integrity attack | **SUPPORTED** |
+| G1 | State confidentiality for the implemented rank-local path; within-commit indices are unique, while cross-commit `(step,index)` uniqueness per incarnation is a caller obligation | The nonce-harvest scenario observes no repeated pair across crash-forced re-execution; AES-GCM-SIV is misuse resistant | **SUPPORTED only at this scope.** The wrapper enforces within-commit uniqueness. It does not enforce cross-commit uniqueness or disjoint multi-rank ranges; those are caller obligations, with misuse resistance the fallback. |
+| G2 | Modification, omission, or substitution among objects named by the anchored manifest is detected before load | 29 tests incl. exhaustive single-bit-flip, Merkle known-answers, and three harness integrity attacks | **SUPPORTED for the manifest-declared set.** Expected-rank contribution completeness is **NOT ESTABLISHED** because fragment metadata is unauthenticated. |
+| G3 | Ledger-relative single-service rollback freshness: recovery selects the latest commit preceding the verified admission append | Exact-record receipt checks, ordered-history path, four-case analysis, and live pinned-identity/cloned-ledger exercise | **SUPPORTED only conditional on** append-only service state and the deployed application contract supplying correct service-authenticated history. The client refuses missing/zero claims digests and non-contiguous indices; it cannot establish honest record values against a compromised service. Consistent service rollback remains outside the guarantee; comparator recovery/canonical incarnation are **NOT YET**. |
+| G4 | Target attestation-gated membership; measured caller-submitted ledger records and IAM-authorised release | Admission records carry membership/evidence digests; two CPU TDX principals released `K_J`, and one IAM refusal was recorded | **SUPPORTED only for authenticating the submitted bytes/order and IAM authorisation.** The ledger does not validate evidence or bind it to key holders. Quote-to-key binding and attestation-gated release are **NOT YET**. |
+| G5 | The baseline performs every integrity check SealPoint performs; five freshness acceptances isolate the absent anchor. Its sixth acceptance is an orthogonal long-lived-key case, not a necessary consequence of having no anchor. | 6 fairness tests; harness gate exits non-zero if the baseline ever fails an integrity attack | **SUPPORTED for integrity parity and the five freshness cases.** The key-schedule case demonstrates SealPoint's incarnation schedule only; an unanchored baseline could use a random per-run salt. |
 | G6 | Operational failure is never counted as a refusal: a Cloud Storage 404 becomes a refusal, a transport failure does not | 13 tests plus an AST assertion pinning the lazy import. `keyrelease.py` applies the same split to `KeyReleaseRefused` versus `KeyReleaseUnavailable`, with its own tests. | **SUPPORTED** |
 
 **FINDING-1, unresolved and deliberately not fixed.**
@@ -222,9 +345,9 @@ python -m pytest sealpoint/tests/ -q -o "python_files=test_*.py *_test.py"
 | **RQ1c-instrument** | Whether the CPU-inclusive process group `dcp.async_save` requires is itself expensive | **Asserted from one run, then REFUTED by two.** `s4a`'s `train_only` baseline read 76.81 ms against the curve's 53.19 to 54.92, and this was written up as the CPU backend costing 42 percent of step time and S4 being "its own island". `s4b` and `s4c` use the identical process group and give 53.75 and 53.68 ms. `s4a`'s three contention factors are 0.7575, 0.7999 and 0.9030, all below one, and a commit cannot make a training step faster than an undisturbed one, so the denominator is broken | **WITHDRAWN.** The rung may be read alongside the curve. `s4a`'s f and all derived quantities are DISCARDED; its stalls are kept, since a stall is timed on the training thread and does not depend on the baseline, and they agree with the other two within 1 percent on all three arms. Review-skill rule 1 names this failure exactly: a platform behaviour asserted from one run with no control |
 | **RQ1-curve-repro** | Table 5's 1.82 GiB row is reproducible off its own instrument | **INDEPENDENTLY REPRODUCED** by `s4b` and `s4c`, which share almost nothing with the curve runs operationally: different day, different launcher, and the CPU-inclusive process group. Five-minute overhead 1.35 percent for the plaintext rung against the table's 1.32, and 3.09 percent for SealPoint against 3.05, with f agreeing to 0.8 and 0.4 percent | **SUPPORTED**, and this is the second validation of the overhead model after RQ1-model |
 
-| **D10** | A checkpoint written at one world size loads at another, so DCP load-time re-sharding is exercised outside the degenerate case | **Measured 2026-08-08 (item S6).** `results_raw/resume_reshard_ws1to2_{handoff,load_rank0,load_rank1}_gcp.json`. New `--phase save/load` mode in `bench/resume_train.py`: commit written at world size 1, read at world size 2, real Cloud Storage bucket, 1.00 GiB state, 20 post-recovery steps. Recovered vs live mean abs loss difference **4.8e-08** (float32 rounding); fresh control **3.4e-02**, a separation of about **7e5**; **world-size control 9.5e-08 mean, 9.5e-07 max**, so the recovered-vs-live difference is SMALLER than the world size's own effect | **SUPPORTED as CORRECTNESS ONLY.** The duration is NOT a re-sharding cost and is not reported as one: confidential collectives run 2 to 3 orders of magnitude slower (P8), so any multi-rank timing measures the interconnect. Collectives run on **CPU** because NCCL requires one GPU per rank ("invalid usage" when two ranks share one device) and a confidential A3 carries exactly one; re-sharding depends on world size and state-dict layout, not device. **Anchor is the test double**, for the reason in D10-gap. The eviction direction, larger world size down to smaller, is NOT exercised. **REPORTED IN THE PAPER 2026-08-08** at `sec:eval-reshard` |
-| **D10-gap** | Recovery may be entered independently by every rank | **REFUTED 2026-08-08, found by the first experiment that ever changed the world size.** `load_sealed` calls `recover()` unconditionally and `recover()` unconditionally appends an `AdmissionRecord` at `pre_read + 1`, so at world size 2 TWO admissions are submitted for ONE membership change. The live-anchor run failed with `AnchorUnavailable` on the second rank; the service refusing a non-successor epoch is correct behaviour | **GAP, in the entry point and not the protocol.** `05_design_recovery` specifies ONE admission per recovering group; the code performs one per calling rank, which is indistinguishable at world size 1. **NOT FIXED**, deliberately: the fix belongs in the security-critical recovery path and needs the group's admission performed once with its epoch and incarnation carried to the other ranks, plus an explicit decision on whether every rank verifies the receipt itself or relies on the appending rank's verification. That is a protocol question, recorded in `sec:eval-reshard` rather than patched in haste |
-| **D11 (S1b)** | The two-trust-domain commit with DISTINCT key principals, replicated | **MEASURED 2026-08-08 at N=5.** `results_raw/distributed_commit_kms_n5_rep{1..5}_gcp.json`. Two Intel TDX CVMs, `sealpoint-w1a` running as `sealpoint-worker-a` and `sealpoint-w1b` as `sealpoint-worker-b`, TDX confirmed on both (`tdx_guest` in cpuinfo, `tdx: Guest detected` in dmesg, configfs-tsm present). Live `CCFAnchor`, real bucket, commit epochs 17 to 21. **Every gate true in every episode**: world_size 2, distinct_ranks, distinct_hostnames, distinct_instance_ids, one_anchor_append_per_commit, one_commit_epoch_across_ranks, cross_rank_recover_matches, key_released_every_rank, **distinct_key_principals**, committed, 32/32 shards. Ten KMS releases, mean **137.6 ms**, range 120.0 to 158.3 | **SUPPORTED at N=5**, and D8's `distinct_key_principals: false` caveat is now closed by a separate replicated drill rather than argued away. `key_release_attested` is **false in all five** and must stay so: release is authorized by IAM, not by an attestation. Three failures on the way, all recorded: a single shared ciphertext refused because `effective_aad` binds the wrap to the job id (design working, five wraps now generated and wrapped INSIDE the CVM so K_J's plaintext never left the trust domain); a stale commit epoch when the launcher read it once for five episodes; and a flaky multi-host rendezvous when all five episodes reused one master port, fixed by a per-episode port. **REPORTED IN THE PAPER 2026-08-08** at `sec:eval-membership` |
+| **D10** | One checkpoint written at world size one loads at world size two | `resume_reshard_ws1to2_{handoff,load_rank0,load_rank1}_gcp.json`: one CPU/Gloo run, real Cloud Storage, 1.00 GiB state, 20 post-load steps | **SUPPORTED only for DCP load/trajectory with a test-double anchor.** Rank 0 received incarnation 2 and rank 1 incarnation 1; no post-load group commit ran. No GPU executes the drill, and duration is not a re-sharding cost. |
+| **D10-gap** | Recovery admission is submitted independently by every rank | The live-anchor attempt submitted two admissions for one membership change and failed on the second non-successor epoch | **UNRESOLVED COMPOSITION GAP.** The implemented multi-rank caller does not realise the protocol's one group admission or distribute a common verified result. Closing it requires mechanism work and a verification decision; it is not dismissed as merely an entry-point issue. |
+| **D11 (S1b)** | CPU TDX two-principal commit | Five sequential shared-ledger episodes in `distributed_commit_kms_n5_rep{1..5}_gcp.json`: two CPU-only TDX CVMs, live CCF, real bucket, one append per global commit, 32/32 shards, distinct IAM principals | **SUPPORTED as a commit component at N=5.** `key_release_attested` is false in all five; this is not GPU training, attestation-gated release, or composed recovery. |
 | **D12** | Rollback freshness is only ever exercised by the adversarial harness | **REFUTED 2026-08-08 three times over, by accident.** Extending the drills to five episodes and to a changed world size broke three code paths, and in each the anchor refused a non-successor epoch before any state was accepted: `readmission_drill` opening every episode at epoch 0; `load_sealed` appending one admission per rank rather than per group (D10-gap); and the S1b launcher reading the epoch once, then per host | **SUPPORTED as evidence for G3.** Two of the three are instrumentation and are NOT findings about the design; the pattern is the finding, because an honest client with no adversary present made three different stale-epoch mistakes and the rule caught all three. Reported at `sec:eval-membership` under "The freshness rule refused three of our own mistakes" |
 
 **RQ1b is the clearest case in this document of a projection entering a design and
@@ -236,9 +359,9 @@ lock, and that still holds. What does not survive is the factor. The fix is know
 measured, and **deliberately not implemented**, so no number in this paper benefits
 from it: the unsealing path already writes in place and returns a length, and
 sealing needs only an output block with 16 bytes of slack per shard.
-| **RQ2** | Recovery decomposed into provisioning, download, attestation, key release, verification, re-sharding, with cryptographic additions under 10% of the total | **Every rate in the decomposition is now measured (updated 2026-08-11, finding R2-11; this cell previously said the object-store read rate was still outstanding, which stopped being true on 2026-07-31).** Key release 0.3 s cold and 0.11 s warm, quote read 0.08 s, receipt verification 1.86 ms, VM provisioning 83 s (n=5, `provisioning_time_gcp.json`), object-store **read** 172.6 MiB/s serial (`download_rate_gcp.json`, and concurrency is worth 0.92x on reads against 5.7x on writes). `results_raw/rq2_recovery_ratio_measured_read_gcp.json` composes them: the cryptographic share is **19 to 26%** across the two compositions, against the under-10% target, and the target fails on arithmetic rather than for want of data. **What the figures are NOT is a measurement of a recovery.** `scripts/rq2_ratio.py` line 84 is `total = provision_s + download_s + crypto_s`, pure arithmetic over **four measured rates plus two constants**, applied to a **configured** 21 GiB state; `results_raw/unseal_rates_gcp.json` carries its own `_warning`, "ARITHMETIC, not measured. Assumes the marginal rate holds to this size", and its unsealing term is a two-point fit over 2 and 8 GiB at 64 MiB shards extrapolated onto the pipeline's 1 GiB chunks. The largest recovery **timed end to end** is 1.82 GiB in 20.3 s. | **SUPPORTED as a bound composed from measured rates; NOT a timed recovery at that state size.** The ratio is stated in the paper with the composition named. The residual gap is a timed 21 GiB recovery, which needs cloud budget and is not scheduled. Note the wording rule: a 34.55 GiB state **was** recovered byte-exactly (Section 8), so write "the largest recovery **timed** end to end", never "performed". |
+| **RQ2** | Partial serial composition of provisioning, download, cryptography, and selected admission evidence | Included: unsealing, hashing, quote read, GPU evidence, key release, exact receipt verification. Excluded: anchor append, authenticated-history query, and re-sharding. Frozen arithmetic is original 75.4/283.1 s (27%) and pooled 33.5 s unseal, 49.6/257.4 s (19%). The retained script/derived JSON is stale; unsealing extrapolates a two-point 2/8 GiB fit. The largest timed recovery is 1.82 GiB. | **SUPPORTED only as two illustrative partial serial scenarios.** They are not a timed 21 GiB recovery, uncertainty interval, upper bound, or full recovery composition. |
 | **RQ3** | Manifest verification scaling from 10² to 10⁴ shards, with a per-tensor versus per-shard granularity ablation | `results_raw/manifest_scaling.json` (local) and `manifest_scaling_gcp.json` (**inside the TDX trust domain**, confirmed by a quote read whose digest is in provenance). At 10⁴ shards in the trust domain, 5 reps: Merkle root 7.88 ms, manifest build with digest 19.06 ms, parse and verify 23.21 ms, against 96.36 ms to digest shard contents. **Both instance-hosted terms are now closed**: the fetch of a manifest from Cloud Storage plus its parse and digest check runs 36.6 ms at 10² shards and 94.3 ms at 10⁴, every rep digest-verified. | **SUPPORTED** |
-| **RQ4** | Ten gated attacks refused; the comparator refuses 3/3 integrity attacks and accepts every freshness attack, loading genuinely stale state in 3; **0/25 false refusals**, twenty in process and five against the live anchor (corrected from 0/20 on 2026-08-11, finding R2-11: the paper and `tbl_attacks` both report twenty-five honest recoveries) | `results_raw/adversarial_results.json`: `attacks: 10`, `sealpoint_refused: 10`, `false_refusal_rate: 0.0`, `outcomes_match_documentation: true`. **The earlier "9/9" in this document was a transcription error; the artifact and the paper both say ten.** Additionally, the **six attacks that manipulate only the object store were re-run against the LIVE CCF deployment and a real Cloud Storage bucket** (`results_raw/adversarial_live_gcp.json`): all six refuse with the same reason, zero false refusals. The other four stay scoped to the in-process ledger for **four different reasons, corrected 2026-08-11 (finding COH-7) from the single reason this cell used to give**: the cloned ledger and the anchor rollback do manipulate ledger state, which a real service exists to prevent; the replayed admission receipt is defeated by the client-side challenge rather than by any property of the ledger; and the nonce harvest targets the key schedule. We claim nothing more for any of the four. | **SUPPORTED**, and the scope is now narrower than it was: timings remain protocol costs rather than anchor latencies, but the refusals are no longer only against a test double. |
+| **RQ4** | Ten gated outcomes: eight single-service recovery refusals, one single-service key-schedule probe with no repeated pair, and one divergent-head comparator refusal; the baseline refuses 3/3 integrity attacks and accepts every freshness case, loading genuinely stale state in 3; **0/25 false refusals**, twenty in process and five against the live anchor | The frozen `results_raw/adversarial_results.json` predates this accounting repair: its legacy `attacks: 10` and `sealpoint_refused: 10` treat the successful nonce-safety outcome as a refusal because each record uses that Boolean for “adversary denied.” `results_raw/adversarial_results_accounting.json` records the deterministic nine-refusal/one-probe split and the source SHA-256 without changing or rerunning the retained experiment. The harness now emits the categories separately. Additionally, the **six attacks that manipulate only the object store were re-run against the LIVE CCF deployment and a real Cloud Storage bucket** (`results_raw/adversarial_live_gcp.json`): all six refuse with the same reason, zero false refusals. The remaining three single-service cases stay scoped to the in-process ledger: cloned-ledger state, client-side replay-challenge checking, and the key schedule; the separate comparator case also uses its stand-in. | **SUPPORTED at the stated scopes.** Timings remain protocol costs rather than anchor latencies; the live rerun covers only the six object-store cases. |
 | **RQ5** | Fraction of a rank's state snapshot, sealed and uploaded inside the 30 s and 120 s notice windows | **Use `cloud_commit_gcp_v2.json`, not the first run.** With sixteen upload streams and five reps, a 21 GiB rank state evacuates **31.0% in 30 s with `anchored_within_window` false**, and **the whole state in 120 s with `anchored_within_window` true** (13 waves, last wave overshooting the 21 GiB target, so the raw fraction reads 100.6% and must not be quoted as a percentage above 100). The first run reported 7.74% and 38.69% with neither window anchoring, because its evacuation uploaded serially. | **SUPPORTED**, and the conclusion **changed sign** for the 120 s window: see the note below. |
 
 **RQ1a is worse on the deployment hardware than on a laptop, and the paper
@@ -290,7 +413,7 @@ in the achieved rate, not in the fraction.
 |---|---|---|---|
 | A1 | "asynchronous sealing to hold checkpoint overhead below 3 percent of throughput" | **SUPPORTED, size-conditional** | **Updated 2026-08-11 (finding R2-11); this cell read PARTIAL and said the below-3-percent figure was "not yet demonstrated", which the S5 campaign closed on 2026-08-08 and which was weaker than the abstract it audits.** At a five-minute interval, from `fsdp_overhead_size_curve_v6_gcp.json` and as printed in `tbl_size_curve`: **1.00 GiB 1.88%, met in 3 of 3 replicates**; 1.82 GiB 3.05%, on the boundary with 3 of 8 inside and the fragility recorded in RQ1-curve; 6.80 GiB 6.71% and 18.07 GiB 17.39%, both missed. So the claim holds as a **state-size ceiling** and not as a property of the mechanism, and it must never be quoted without its state size and its interval. |
 | A2 | "freshness verification to add under 10 percent to a recovery dominated by VM provisioning" | **REFUTED** | See RQ2. Both sides are now measured: the cryptographic term is near 53 s and provisioning is 83 s (n=5), so a tenth of the recovery is about 15 s and unsealing alone exceeds it. The projection fails on arithmetic, not for want of data. |
-| A3 | "the adversarial harness to demonstrate refusal of every injected rollback that the encrypted-but-freshness-free baseline accepts" | **SUPPORTED (scoped)** | Ten of ten refused. **Twenty-five honest recoveries produced no false refusal, twenty in process and five against the live anchor (0/25; corrected from 0/20 on 2026-08-11, finding R2-11: `adversarial_live_gcp.json` `honest_control` has trials 5 and false_refusals 0, and both the paper and `tbl_attacks` report twenty-five).** Scope unchanged: six of the ten were re-run against the live CCF deployment and a real bucket and refuse identically; the other four stay scoped to the in-process ledger for four different reasons, which `sec:rq4` states. |
+| A3 | "the adversarial harness to demonstrate refusal of every injected rollback that the encrypted-but-freshness-free baseline accepts" | **SUPPORTED (scoped) for rollback cases.** | Eight single-service cases and the separate divergent-head case refuse; the ninth single-service outcome is a nonce probe with no repeated pair, not a refusal. **Twenty-five honest recoveries produced no false refusal, twenty in process and five against the live anchor (0/25).** Six object-store cases were re-run against live CCF and a real bucket and refuse identically; the remaining single-service cases and comparator case stay scoped as Section 8 states. |
 
 ---
 
@@ -308,12 +431,12 @@ in the achieved rate, not in the fraction.
 | D3 | The anchor costs roughly USD 0.5/hour for three SEV-SNP CVMs | Observed spend across P1 and P6 was about USD 4 total, consistent with the estimate, but no itemized billing export was pulled. | **SUPPORTED (weakly)** |
 | D4 | Attestation-gated key release: Google Cloud Attestation (TDX quote plus GPU attestation) then Workload Identity Pool then Cloud KMS allow policy | **Built and validated in a descoped form (P6).** `sealpoint/keyrelease.py` and `sealpoint/attestation.py`, 51 tests, scripts `50` through `53`. Two principals each unwrapped `K_J` and matched the pinned digest; one was refused with `granted: false` in the KMS Data Access log; both instances produced a genuine 8000-byte TDX Quote v4. | **SUPPORTED (scoped)**, and the scope is the point: the principal is an **ordinary service account authorized by IAM**. The chain from quote to key is **not** built, for three documented platform reasons. C1's "each key released only to an attested domain" remains **unsupported**. |
 | D5 | Cross-zone placement of the anchor mitigates its own state-continuity recursion | A design argument; `30_create_anchor.sh` implements the placement, and P1 ran three zones. `independent_domains` reports **1**, which is the truth for three zones of one provider. | **SUPPORTED (scoped)** as a placement, not as independence |
-| D6 | The commit interval τ is a security parameter; expected progress loss per eviction is τ/2 | Analytic | **SUPPORTED (analytic)** |
-| D7 | Two confidential VMs form two trust domains that coordinate one commit | **New.** `results_raw/distributed_commit_gcp.json`: `distinct_hostnames` true, `distinct_instance_ids` true, `anchor_realization` `CCFAnchor`, `anchor_appends_by_rank` `[1, 0]`, cross-rank recovery reconstructing 32 of 32 shards. | **SUPPORTED**. `distinct_key_principals` is **false**: `key_source` was `bench`, not `kms`, so the ranks held no distinct principals and this run is **not evidence about key release**; the two-domain release is evidenced by P6. **REPORTED IN THE PAPER 2026-08-07** at `sec:eval-membership`, having been measured and unreported since 2026-07-31. |
-| D8 | A worker is evicted and a replacement is admitted, against the live anchor and the real bucket | **New to this document, measured 2026-07-31.** `results_raw/readmission_live_gcp.json`: membership `[w0,w1]` to `[w2-new,w1]`, epoch 0 to 1, incarnation 13 (the admission record's own ledger index), 16 of 16 shards recovered under the prior incarnation's key, `new_incarnation_key_isolated` true, `resumed_committed` true, manifest catch-up 1586.8 ms, resume commit 663.8 ms, wall 6007.1 ms, `anchor_realization` `CCFAnchor`, real GCS store. Driver `scripts/provision/61_readmission_live.py`. | **SUPPORTED (scoped)**, and the scope is three-fold. `joining_worker.verified` is **false**: a genuine TDX measurement read through configfs-tsm at euid 0, recorded but never submitted to a third-party verifier. Membership is a tuple of **names on one instance**, so this run does not establish two trust domains; D7 does. Membership size is 2 before and after, so **no re-sharding onto a changed world size** is exercised. `attestation_ms` and `key_release_ms` are **null**: those stages are not timed by the current driver, which is what plan item S1 fixes. **N=1.** **REPORTED IN THE PAPER 2026-08-07** at `sec:eval-membership`. **SUPERSEDED 2026-08-08 by D8-n5 below; the paper now reports the five-episode set.** |
-| **D8-n5** | The same drill, replicated, with the two stages D8 recorded as null now timed | **Measured 2026-08-08 (item S1a).** `results_raw/readmission_live_n5_summary_gcp.json` plus `readmission_live_n5_rep{1..5}_gcp.json`. Five independent episodes against one live CCF service and the real bucket. Distinct job identities and distinct incarnations **38, 41, 44, 47, 50**, stepping by the three appends an episode makes. Means with observed ranges: **TDX quote 34.1 ms** (33.8 to 34.5), **GPU attestation 1541.5 ms** (1498.8 to 1574.9), **manifest catch-up 1306.5 ms** (1214.9 to 1514.1), **resume commit 759.6 ms** (635.8 to 844.6), **wall 5.63 s** (5.30 to 5.85). | **SUPPORTED at N=5.** All four gates held in EVERY episode: membership changed, epoch advanced, new-incarnation key isolated, resumed committed, and 16 of 16 shards recovered every time. D8's null `attestation_ms` is now filled; `key_release_ms` is the **bench stand-in at 0.015 ms and is NOT a KMS release**, labelled as such in the artifact. The evidence halves remain of **unequal strength and unbound**: the TDX half is genuine hardware bound to a fresh challenge but not third-party verified (no PCS collateral), the GPU half succeeded 5/5 and IS verified against NVIDIA reference values. D8's other two scopes stand unchanged: names on one instance, and size 2 before and after so no re-sharding. **REPORTED IN THE PAPER 2026-08-08** at `sec:eval-membership` |
+| D6 | While the latest anchored manifest and all named objects remain available, the achieved commit interval τ bounds forced-recovery progress loss plus interrupted phase two | Analytic | **SUPPORTED (conditional).** Deletion of all anchored state is unbounded availability loss; no unconditional τ/2 claim remains in Paper A. |
+| D7 | Two distinct CPU VM identities coordinate one commit | **New.** `results_raw/distributed_commit_gcp.json`: `distinct_hostnames` true, `distinct_instance_ids` true, `anchor_realization` `CCFAnchor`, `anchor_appends_by_rank` `[1, 0]`, cross-rank recovery reconstructing 32 of 32 shards. | **SUPPORTED for distinct VM identities and the commit path.** The file retains neither a same-instance quote nor an API confidential-mode flag. `distinct_key_principals` is **false**: `key_source` was `bench`, not `kms`, so this run is not evidence about key release. **REPORTED IN THE PAPER 2026-08-07** at `sec:eval-membership`, having been measured and unreported since 2026-07-31. |
+| D8 | A worker is evicted and a replacement is admitted, against the live anchor and the real bucket | **New to this document, measured 2026-07-31.** `results_raw/readmission_live_gcp.json`: membership `[w0,w1]` to `[w2-new,w1]`, epoch 0 to 1, incarnation 13 (the admission record's own ledger index), 16 of 16 shards recovered under the prior incarnation's key, `new_incarnation_key_isolated` true, `resumed_committed` true, manifest catch-up 1586.8 ms, resume commit 663.8 ms, wall 6007.1 ms, `anchor_realization` `CCFAnchor`, real GCS store. Driver `scripts/provision/61_readmission_live.py`. | **SUPPORTED (scoped)**, and the scope is three-fold. `joining_worker.verified` is **false**: a genuine TDX measurement read through configfs-tsm at euid 0, recorded but never submitted to a third-party verifier. Membership is a tuple of **names on one instance**, so this run does not establish distinct hosts; D7 establishes distinct VM identities but not same-instance TDX attestation. Membership size is 2 before and after, so **no re-sharding onto a changed world size** is exercised. `attestation_ms` and `key_release_ms` are **null**: those stages are not timed by the current driver. **N=1.** **REPORTED IN THE PAPER 2026-08-07** at `sec:eval-membership`. **SUPERSEDED 2026-08-08 by D8-n5 below; the paper now reports the five-episode set.** |
+| **D8-n5** | Logical membership-name transition, with previously null stages timed | `readmission_live_n5_summary_gcp.json` plus five replicate files. Five **sequential shared-ledger episodes** on one confidential A3, with distinct job identities and incarnations **38, 41, 44, 47, 50**. Means/ranges remain as frozen in Paper A. | **SUPPORTED as a logical name transition on one A3, not eviction to another VM or an independent episode set.** Membership size stays two; no changed-world-size load occurs. Evidence halves remain unequal and unbound. |
 | **D8-refusal** | Freshness refusals happen only when an adversary causes them | **REFUTED, and in the system's favour, 2026-08-08.** The first attempt at the five episodes produced one usable episode and four refusals, each `AnchorUnavailable` with the service's own message `commit epoch 0 is behind the ledger max 1`. Cause was the drill's setup step, which opened every episode at epoch 0 because it had been written against a fresh ledger, while re-admission advances the epoch by design. Fixed in `sealpoint/bench/readmission.py` by reading `latest_epoch_hint()` for the base epoch, floored at 0 so a fresh ledger behaves exactly as before | **SUPPORTED as evidence for G3.** The anchor declined a commit at a superseded epoch from an **honest client with no adversary present**, outside the RQ4 harness, on a path nobody designed as an attack. The aggregation gate also refused to publish a mean over the partial set, which is the reporting discipline working. Both facts are now in `sec:eval-membership` |
-| D9 | The GPU half of admission evidence exists and is verified, not asserted | **NEW, measured 2026-08-08.** `results_raw/gpu_attestation_gcp.json`, driver `scripts/provision/64_gpu_attestation.py` over `sealpoint/gpu_attestation.py`. NVIDIA's local GPU verifier accepts this H100 in **3 of 3** replicates, each over a fresh 32-byte challenge: **1522.7 ms mean, range 1501.4 to 1563.1, stdev 35.0**, with `golden_measurements_matched` and `revocation_checked` true in every replicate, at euid 1001 (the GPU half needs no root, unlike the TDX quote). Before this the artifact had **no GPU attestation code at all**, while Section 5 specified admission as a quote with the GPU result bound into it and Section 7 claimed NVIDIA tooling was used. | **SUPPORTED**, with three boundaries that must travel with the number. It is the **uncached** path: the cost is dominated by fetching signed reference integrity manifests over the network, so a caching deployment pays less. The two halves are **not bound**, which is what the admission predicate needs, so obtaining both is not satisfying it. It **authorizes no key release**, and D4's boundary is unchanged. Note also that the verifier is `nv-local-gpu-verifier`, which NVIDIA has deprecated with end of support on 2026-09-15 in favour of a C++ SDK; the measurement stands, the tool has a shelf life. Consequence for RQ2: the evidence path is about **1.9 s** and not the under half a second the other terms implied, which was an artifact of measuring only its cheaper half. The 19 to 26% cryptographic share is unchanged at the reported precision, since 1.52 s against 281.6 s is about half a percentage point. |
+| D9 | The GPU half of admission evidence exists and is verified, not asserted | `results_raw/gpu_attestation_gcp.json`: NVIDIA's local verifier accepts this H100 in **3 of 3** replicates over fresh challenges, **1522.7 ms mean, 1501.4--1563.1 ms range**. The verifier fetches signed reference integrity manifests, but retained data do not isolate fetch from local verification. | **SUPPORTED as an uncached total only.** The cause of the latency and the benefit of caching are not isolated. The TDX/GPU halves are unbound and authorise no key release. In the corrected partial RQ2 composition the GPU mean contributes to both bars: 283.1 s original and 257.4 s pooled, or 27% and 19%. |
 
 ---
 
@@ -325,8 +448,9 @@ Ordered by how much they would hurt if a reviewer found them first.
    five rungs and none is a competitor system. This is now the single
    largest evaluation gap, having overtaken the async-sealing gap that
    topped the previous compilation and has since been closed.
-2. **Section 7's LoC and test counts are stale by roughly 3x** (I4, I5).
-   Cheap to fix and exactly the kind of leftover constant reviewers notice.
+2. ~~**Section 7's LoC and test counts are stale.**~~ **CLOSED IN PAPER A,
+   2026-08-26:** volatile counts were removed rather than refreshed without a
+   release snapshot.
 3. **"Anchor append in the tens of milliseconds" is wrong** (D2). The
    measured figures are 301 ms, 658 ms, and 908 ms depending on the
    configuration. Rewrite the sentence, and reconcile the three before
@@ -335,7 +459,7 @@ Ordered by how much they would hurt if a reviewer found them first.
    Corrected 2026-08-11 (finding R2-11): this item read "the only unmeasured term
    left is the object-store read rate", which `download_rate_gcp.json` closed on
    2026-07-31 at 172.6 MiB/s serial. Provisioning is 83 s (n=5). Every rate in the
-   composition is measured, and the paper states the 19 to 26% share. What does
+   composition is measured, and the paper states the 19 to 27% share. What does
    not exist is a **timed recovery of the state size the share is quoted for**:
    the 21 GiB figures are arithmetic over four rates plus two constants, the
    unsealing term is a two-point fit extrapolated onto larger shards, and the
@@ -357,8 +481,9 @@ Ordered by how much they would hurt if a reviewer found them first.
    also settled the mechanism question: **f PLATEAUS at 1.2656 against 1.2671 at
    1.82 GiB**, so the crossover keeps falling rather than flattening into a floor,
    and the v5 fit's projection of 197 s came in at 188 s measured.
-6. **FINDING-1** bounds what G3 may claim about a quorum and is unresolved
-   by decision, not by oversight.
+6. **FINDING-1** bounds what the fail-closed comparator detects; it is no longer
+   used as evidence for successful G3 recovery. Canonical incarnation and
+   successful multi-service recovery remain unresolved mechanism decisions.
 7. **The attested link in D4 does not exist** and cannot be built on a bare
    TDX VM on this platform. Either scope C1 down to IAM-authorized release
    or move to Confidential Space. Never describe the current release as

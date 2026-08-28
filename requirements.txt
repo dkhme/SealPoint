@@ -58,8 +58,8 @@ google-cloud-storage
 # sealpoint/ccf_anchor.py's _RequestsTransport (lazy import) talks HTTPS to
 # the self-hosted CCF service on the three n2d SEV-SNP CVMs.
 #
-# NOT PINNED, and NOT installed in the development environment either: the
-# CCF client has only ever been exercised against a fake transport, never
-# against a live service (docs/plan.md). Nothing in the test suite needs
-# this package. Install and pin it when the anchor bring-up happens.
+# The deployed service and the retained real receipt fixture use CCF 7.0.10.
+# Receipt verification imports ccf.receipt, so this is a runtime and test
+# dependency rather than an optional deployment extra.
+ccf==7.0.10
 requests

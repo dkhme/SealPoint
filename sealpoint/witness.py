@@ -30,19 +30,19 @@ answer rather than a rebuttal. Two observations drive it:
 committed state, and refuses on divergence. Rolling back one anchor no
 longer rolls back the guarantee: it produces a disagreement, and a
 disagreement is a detection. To defeat it the adversary must roll back a
-quorum *consistently* -- and if even one member sits outside its trust
-domain, it cannot.
+quorum *consistently* and prevent contradictory honest replies from entering
+the comparison.
 
 What this does and does not buy
 -------------------------------
-It does NOT make G3 unconditional. An adversary who controls every
-member of the quorum still wins silently, and no arrangement of anchors
+It does NOT make G3 unconditional. An adversary who controls a threshold
+and makes the remaining members unavailable can win silently, and no arrangement of anchors
 inside one trust domain escapes that. What it does is make the condition
-*explicit and purchasable*: G3 holds as long as at least one quorum
-member lies outside the adversary's reach, and the escape ladder is
+*explicit and purchasable*: G3 holds while no operator or coalition can supply
+k agreeing responders on its own, and the escape ladder is
 
     same-provider, multi-zone   (weakest; what the paper's testbed runs)
-    second provider             (survives a single-operator adversary)
+    second provider             (useful when threshold placement requires it)
     public transparency log     (strongest; digests are already public-safe)
 
 Each rung costs more to operate and less to compromise. The paper states
@@ -120,19 +120,29 @@ class QuorumAnchor(Anchor):
         return len({m.domain for m in self._m})
 
     def describe(self) -> dict:
+        by_domain: dict[str, int] = {}
+        for member in self._m:
+            by_domain[member.domain] = by_domain.get(member.domain, 0) + 1
+        largest_domain = max(by_domain.values())
+        if largest_domain >= self.threshold:
+            caveat = (
+                f"At least one trust domain controls {self.threshold} or more "
+                "members, so that domain can supply an agreeing threshold if "
+                "the remaining members are unreachable; comparator G3 does "
+                "not survive that operator.")
+        else:
+            caveat = (
+                f"No single trust domain controls the threshold of "
+                f"{self.threshold}; the comparator fails closed against fewer "
+                "than threshold controlled responders, but a coalition "
+                "controlling a threshold can escape comparison if the rest "
+                "are unreachable.")
         return {
             "members": [{"name": m.name, "domain": m.domain}
                         for m in self._m],
             "threshold": self.threshold,
             "independent_domains": self.independent_domains,
-            "caveat": (
-                "A quorum spanning one trust domain does NOT survive an "
-                "adversary who owns that domain. G3 holds only while at "
-                "least one member lies outside the adversary's reach."
-                if self.independent_domains < 2 else
-                f"Quorum spans {self.independent_domains} independent "
-                f"trust domains; G3 survives an adversary owning any "
-                f"{self.independent_domains - 1} of them."),
+            "caveat": caveat,
         }
 
     # -- Anchor interface --------------------------------------------------

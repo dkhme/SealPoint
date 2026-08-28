@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RQ2's cryptographic share of recovery, recomputed against a MEASURED read rate.
+"""RQ2's partial recovery compositions from the retained measured inputs.
 
 The previous version of this ratio, `results_raw/rq2_recovery_ratio_measured_unseal.json`,
 carried one substituted term and said so in its own body: the download seconds came
@@ -13,10 +13,10 @@ instance and the same bucket: 172.6 MiB/s serially, and concurrency is worth
 are roughly a quarter of the eight-stream write rate. The download term therefore
 more than doubles, the denominator grows, and the cryptographic share FALLS.
 
-This script recomputes every row of that table with the measured read rate
-substituted for the guessed one, changing nothing else. Every other input is
-carried over unmodified from the file it supersedes, so the delta is attributable
-to the one term.
+This script also incorporates the later measured GPU-evidence total and the
+pooled-unseal projection's fitted setup term. The retained derived JSON predates
+those two corrections; it remains frozen, while this script is the reproducible
+source for the manuscript arithmetic.
 
 The two recovery paths are kept, because the range the paper quotes spans them:
 `as_implemented` is the path as first written, hashing every shard twice, and
@@ -24,7 +24,8 @@ The two recovery paths are kept, because the range the paper quotes spans them:
 makes the range a statement about implementations rather than about uncertainty.
 
 Usage:
-    rq2_ratio.py OUT.json
+    rq2_ratio.py              # print the current composition
+    rq2_ratio.py OUT.json     # also write a new derived artifact
 
 Refuses to overwrite OUT.json, as the rest of this project does.
 """
@@ -40,14 +41,13 @@ MIB_PER_GIB = 1024.0
 
 PRIOR = "rq2_recovery_ratio_measured_unseal.json"
 DOWNLOAD = "download_rate_gcp.json"
+UNSEAL = "unseal_rates_gcp.json"
+GPU = "gpu_attestation_gcp.json"
 
 
 def main() -> int:
-    if len(sys.argv) < 2:
-        print(__doc__)
-        return 2
-    out_path = sys.argv[1]
-    if os.path.exists(out_path):
+    out_path = sys.argv[1] if len(sys.argv) > 1 else None
+    if out_path and os.path.exists(out_path):
         print(f"REFUSING to overwrite {out_path}")
         return 1
 
@@ -55,12 +55,17 @@ def main() -> int:
         prior = json.load(fh)
     with open(os.path.join(RAW, DOWNLOAD)) as fh:
         dl = json.load(fh)
+    with open(os.path.join(RAW, UNSEAL)) as fh:
+        unseal = json.load(fh)
+    with open(os.path.join(RAW, GPU)) as fh:
+        gpu = json.load(fh)
 
     state_gib = prior["state_gib"]
     mi = prior["measured_inputs"]
     terms = prior["term_seconds"]
     provision_s = mi["provision_s"]
-    attest_s = mi["key_release_plus_quote_plus_receipt_s"]
+    evidence_s = (mi["key_release_plus_quote_plus_receipt_s"]
+                  + gpu["timing"]["mean_ms"] / 1000.0)
 
     # The best measured read rate across every mode, which on this store is the
     # serial one. Taking the best is the conservative choice for the share we
@@ -71,12 +76,14 @@ def main() -> int:
 
     # The numerator is every cryptographic addition, which is what the original
     # target was about: unsealing, hashing, attestation, key release, and receipt
-    # verification. The superseded file folded the last three into crypto_s and
-    # this one keeps that convention, so the two tables differ in one term only.
+    # verification. The superseded file folded quote/key/receipt into crypto_s;
+    # this one keeps that convention and adds the later GPU-evidence mean.
     paths = {
-        "as_implemented": terms["unseal_serial"] + terms["hash_twice"] + attest_s,
-        "pooled_unseal_single_hash": (terms["unseal_pooled"] + terms["hash_once"]
-                                      + attest_s),
+        "as_implemented": (terms["unseal_serial"] + terms["hash_twice"]
+                           + evidence_s),
+        "pooled_unseal_single_hash": (
+            unseal["projection"]["pooled_s"] + terms["hash_once"]
+            + evidence_s),
     }
 
     rows = []
@@ -88,15 +95,16 @@ def main() -> int:
             "download_mib_s": best_read,
             "download_s": download_s,
             "crypto_s": crypto_s,
-            "_crypto_includes": "unseal + hash + quote + key release + receipt",
+            "_crypto_includes": (
+                "unseal + hash + quote + GPU evidence + key release + receipt"),
             "provision_s": provision_s,
-            "attest_key_receipt_s": attest_s,
+            "admission_evidence_s": evidence_s,
             "total_s": total,
             "crypto_pct_of_recovery": 100.0 * crypto_s / total,
             "_denominator_note": (
-                "Re-sharding is NOT included: it is the one term of the original "
-                "decomposition still unmeasured. It sits in the denominator only, "
-                "so every share here is an UPPER bound."),
+                "Anchor append, authenticated history, and re-sharding are not "
+                "included. Together with the extrapolated unseal term, that makes "
+                "this a partial scenario rather than a bound."),
         })
 
     lo = min(r["crypto_pct_of_recovery"] for r in rows)
@@ -106,10 +114,9 @@ def main() -> int:
 
     doc = {
         "_supersedes": (
-            f"results_raw/{PRIOR}, which is KEPT unchanged. That file substituted "
-            "an object-store WRITE rate for the download term and predicted, in "
-            "writing, that measuring the read direction would RAISE the share. "
-            "The read direction has now been measured and it does the opposite."),
+            f"results_raw/{PRIOR}, which is kept unchanged. This composition "
+            "uses the measured read rate, includes the later GPU-evidence "
+            "measurement, and retains the fitted pooled-unseal setup term."),
         "_headline": (
             f"With the download term measured rather than substituted, the "
             f"cryptographic share of recovery is {lo:.0f} to {hi:.0f} percent, "
@@ -134,24 +141,23 @@ def main() -> int:
         "term_seconds": {**terms, "download": download_s},
         "rows": rows,
         "what_changed_and_why_it_matters": (
-            "Only the download term changed. The direction is the point: the "
-            "superseded file reasoned that reads are usually faster than writes, "
-            "which is true of many stores and false of this one. A projection "
-            "about a platform term is not a measurement of it, and this is the "
-            "third time in this evaluation that substituting a related rate for "
-            "the one actually wanted moved a headline number."),
+            "The measured read direction replaces the old write-rate proxy; "
+            "the later GPU-evidence mean enters both bars; and the pooled path "
+            "keeps the fitted startup term recorded in unseal_rates_gcp.json."),
         "consequence": (
-            f"Report {lo:.0f} to {hi:.0f} percent. Do NOT report 26 to 41 "
+            f"Report {lo:.0f} to {hi:.0f} percent. Do not report 26 to 41 "
             "percent, which rested on a write rate, and do NOT report 14 to 18, "
             "which rested on a borrowed pool speedup. Both are superseded."),
         "provenance": {
             "script": "scripts/rq2_ratio.py",
-            "inputs": [f"results_raw/{PRIOR}", f"results_raw/{DOWNLOAD}"],
+            "inputs": [f"results_raw/{PRIOR}", f"results_raw/{DOWNLOAD}",
+                       f"results_raw/{UNSEAL}", f"results_raw/{GPU}"],
         },
     }
 
-    with open(out_path, "w") as fh:
-        json.dump(doc, fh, indent=1)
+    if out_path:
+        with open(out_path, "w") as fh:
+            json.dump(doc, fh, indent=1)
 
     print(f"download {best_read:.1f} MiB/s -> {download_s:.1f} s for {state_gib} GiB\n")
     print(f"{'path':<28}{'crypto s':>10}{'total s':>10}{'share':>9}")
@@ -159,7 +165,8 @@ def main() -> int:
         print(f"{r['recovery_path']:<28}{r['crypto_s']:>10.1f}"
               f"{r['total_s']:>10.1f}{r['crypto_pct_of_recovery']:>8.1f}%")
     print(f"\nrange {lo:.1f} to {hi:.1f} percent, was {prior_lo:.1f} to {prior_hi:.1f}")
-    print(f"wrote {out_path}")
+    if out_path:
+        print(f"wrote {out_path}")
     return 0
 
 

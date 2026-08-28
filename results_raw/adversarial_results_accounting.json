@@ -1,0 +1,18 @@
+{
+  "artifact_kind": "derived accounting sidecar; no experiment rerun",
+  "source_file": "adversarial_results.json",
+  "source_sha256": "13ed54225f62d610b31e34866ec801a3007896145901e490b3ea4a831cd60d0b",
+  "legacy_schema_note": "In the frozen source, sealpoint_refused means that the adversary was denied its objective. For the key-schedule record it therefore means no repeated key--nonce pair, not a recovery refusal.",
+  "gated_outcomes": 10,
+  "single_service_recovery_refusals": 8,
+  "head_comparator_refusals": 1,
+  "total_refusal_cases": 9,
+  "key_schedule_probes": 1,
+  "key_schedule_safe": 1,
+  "legacy_sealpoint_refused_true": 10,
+  "baseline_freshness_acceptances": 5,
+  "baseline_genuinely_stale_loads": 3,
+  "baseline_integrity_refusals": 3,
+  "in_process_honest_recoveries": 20,
+  "in_process_false_refusals": 0
+}

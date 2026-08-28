@@ -54,12 +54,13 @@ class TestQuorumHonesty:
                    for i in range(3)]
         q = QuorumAnchor(members)
         assert q.independent_domains == 1
-        assert "does NOT survive" in q.describe()["caveat"]
+        assert "does not survive" in q.describe()["caveat"]
 
-    def test_multi_domain_quorum_says_what_it_survives(self, trio):
+    def test_multi_domain_quorum_states_threshold_condition(self, trio):
         q, _, _ = trio
         assert q.independent_domains == 3
-        assert "survives an adversary owning any 2" in q.describe()["caveat"]
+        assert "fails closed against fewer than threshold" in q.describe()["caveat"]
+        assert "coalition controlling a threshold" in q.describe()["caveat"]
 
 
 class TestHonestPath:

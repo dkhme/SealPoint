@@ -234,6 +234,12 @@ class CCFAnchor(Anchor):
                for r in records]
         if [e["index"] for e in out] != sorted(e["index"] for e in out):
             raise AnchorRejected("anchor returned records out of order")
+        expected = list(range(receipt.index + 1))
+        if [e["index"] for e in out] != expected:
+            raise AnchorRejected(
+                "anchor returned an incomplete history through the receipt "
+                f"index (expected {expected}, got "
+                f"{[e['index'] for e in out]})")
         return out
 
     def latest_epoch_hint(self) -> int:
@@ -325,10 +331,9 @@ class CCFAnchor(Anchor):
         lc = receipt_obj.get("leaf_components") or {}
         claims = lc.get("claims_digest")
         if not claims or set(claims) == {"0"}:
-            # The application did not set a claims digest. The receipt still
-            # proves ordering, so this is not a refusal, but the stronger
-            # content binding is unavailable.
-            return
+            raise AnchorRejected(
+                "receipt lacks a nonzero claims digest binding the exact "
+                "submitted record")
         want = hashlib.sha256(self._canonical_record_bytes(obj)).hexdigest()
         if want != claims:
             raise AnchorRejected(

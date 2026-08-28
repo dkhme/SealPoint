@@ -271,6 +271,23 @@ class TestRealReceiptVerification:
         with pytest.raises(AnchorRejected, match="claims digest"):
             anchor(t).append(other)
 
+    @pytest.mark.parametrize("claims", [None, "0" * 64])
+    def test_missing_or_zero_claims_digest_is_refused(self, claims,
+                                                       monkeypatch):
+        receipt = dict(REAL_RECEIPT)
+        leaf = dict(receipt["leaf_components"])
+        if claims is None:
+            leaf.pop("claims_digest", None)
+        else:
+            leaf["claims_digest"] = claims
+        receipt["leaf_components"] = leaf
+        t = FakeTransport(receipt_sequence=[(200, receipt, {})])
+        client = anchor(t)
+        monkeypatch.setattr(client, "_verify_against_pinned_identity",
+                            lambda _: "00" * 32)
+        with pytest.raises(AnchorRejected, match="nonzero claims digest"):
+            client.append(REC)
+
 
 class TestProvenPrefixOrdering:
     """Algorithm 2 reads the prefix in ledger order; an anchor that
@@ -278,11 +295,11 @@ class TestProvenPrefixOrdering:
 
     def test_ordered_prefix_accepted(self):
         recs = [{"index": i, "record": {"type": "commit"}}
-                for i in range(4)]
+                for i in range(APP_INDEX + 1)]
         t = FakeTransport(records=recs)
         a = anchor(t)
         got = a.proven_prefix(a.append(REC))
-        assert [e["index"] for e in got] == [0, 1, 2, 3]
+        assert [e["index"] for e in got] == list(range(APP_INDEX + 1))
 
     def test_out_of_order_prefix_rejected(self):
         recs = [{"index": i, "record": {"type": "commit"}}
@@ -290,4 +307,12 @@ class TestProvenPrefixOrdering:
         t = FakeTransport(records=recs)
         a = anchor(t)
         with pytest.raises(AnchorRejected, match="out of order"):
+            a.proven_prefix(a.append(REC))
+
+    def test_prefix_with_missing_index_is_rejected(self):
+        recs = [{"index": i, "record": {"type": "commit"}}
+                for i in (0, 1, 3, 4, 5, 6, 7)]
+        t = FakeTransport(records=recs)
+        a = anchor(t)
+        with pytest.raises(AnchorRejected, match="incomplete history"):
             a.proven_prefix(a.append(REC))
