@@ -5,3 +5,8 @@ venv/
 .DS_Store
 *.egg-info/
 .pytest_cache/
+results_raw/
+docs/RESULTS_*.md
+docs/claim_evidence.md
+docs/notes.md
+docs/plan.md
