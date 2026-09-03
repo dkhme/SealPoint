@@ -683,8 +683,11 @@ class TestAlgorithm2HonestPath:
 
     def test_commit_reports_failure_when_the_receipt_does_not_verify(
             self, env):
-        """Algorithm 1's else-branch: uploaded-but-unverified bytes are
-        debris, never a checkpoint."""
+        """Algorithm 1's else-branch never credits an unverified receipt.
+
+        The append may exist service-side; the client outcome remains
+        indeterminate rather than durable.
+        """
         class BadReceiptAnchor(LocalFileAnchor):
             def verify_receipt(self, receipt):
                 return False

@@ -112,8 +112,7 @@ def test_second_commit_while_one_is_in_flight_is_refused(env):
 
 
 def test_phase_two_failure_is_reraised_at_wait_not_swallowed(env):
-    """A commit that failed to anchor did not happen. A training loop
-    that never learns this believes it has durability it does not."""
+    """A training loop must not credit a failed phase two as durable."""
     sealer, store, anchor = env
 
     class BrokenAnchor(SlowAnchor):

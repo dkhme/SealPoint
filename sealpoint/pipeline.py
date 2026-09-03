@@ -9,10 +9,12 @@ append. The invariant it enforces is the paper's atomic commit point:
     a checkpoint exists, for the purposes of recovery, exactly when its
     manifest is anchored.
 
-Sealed shards uploaded before the append are debris until the receipt
-verifies; on receipt failure this module reports failure and the caller
-retries at the next commit (Algorithm 1's else-branch) -- it never
-retroactively declares the uploaded bytes a checkpoint.
+The client does not publish uploaded shards as a checkpoint until the receipt
+verifies. On receipt failure this module reports failure. The append may already
+have landed, so its service-side outcome is indeterminate even though the caller
+must not credit it as durable. The caller must preserve the artifacts and
+reconcile service history before retrying the same step or collecting them
+(Algorithm 1's else-branch).
 """
 
 from __future__ import annotations
@@ -96,7 +98,8 @@ def commit(sealer: Sealer, store: ObjectStore, anchor: Anchor,
                                          step=step, epoch=sealer.epoch))
     if anchor.verify_receipt(receipt):                 # "rho verifies =>
         return CommitResult(True, step, d_hex, receipt, manifest_name)
-    # else-branch: discard; the caller retries at the next commit.
+    # Else-branch: do not publish as committed. The append may have landed, so
+    # this is an indeterminate service-side outcome rather than proof of absence.
     return CommitResult(False, step, d_hex, None, None)
 
 

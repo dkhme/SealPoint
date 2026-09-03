@@ -34,10 +34,9 @@ implementation is wrong
   boundary for no benefit.
 
 * **Failures surface at `wait()`, never as a silent skip.** If phase two
-  raises, the exception is re-raised to whoever waits. A commit that
-  failed to anchor did not happen (pipeline.py's invariant), and a
-  training loop that never learns this would believe it has durability
-  it does not have.
+  raises, the exception is re-raised to whoever waits. The caller must not
+  credit an unconfirmed commit as durable; an append whose receipt could not be
+  verified is indeterminate rather than proof that the record is absent.
 
 * **The snapshot owns its own memory.** Phase one copies state out of
   whatever the trainer holds, so the trainer is free to mutate its
@@ -98,9 +97,11 @@ class AsyncCommitHandle:
         return self._done.is_set()
 
     def wait(self, timeout: float | None = None) -> CommitResult:
-        """Block until phase two finishes. Re-raises whatever it hit:
-        a commit that failed to anchor did not happen, and the caller
-        must not be allowed to believe otherwise."""
+        """Block until phase two finishes and re-raise any failure.
+
+        The caller must not credit an unconfirmed commit as durable, even when
+        the service-side append outcome is indeterminate.
+        """
         if not self._done.wait(timeout):
             raise TimeoutError(
                 f"phase two for step {self.step} still in flight")
