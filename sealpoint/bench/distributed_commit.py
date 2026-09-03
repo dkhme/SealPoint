@@ -244,17 +244,18 @@ def main() -> None:
     shard_bytes = args.shard_mib * 1024 * 1024
     shards = _make_shards(rank, args.shards_per_rank, shard_bytes)
     plain_digests = [hashlib.sha256(s).hexdigest() for s in shards]
-    index_base = rank * args.shards_per_rank
+    shard_indices = [pipeline.rank_shard_index(rank, world, i)
+                     for i in range(len(shards))]
 
     result = pipeline.commit_global(
         sealer, store, anchor, step=args.step, shards=shards, rank=rank,
-        world_size=world, index_base=index_base,
+        world_size=world,
         layout={"world_size": world}, barrier=dist.barrier)
 
     prov = {
         "rank": rank,
         "hostname": hostname,
-        "index_base": index_base,
+        "shard_indices": shard_indices,
         "n_shards": len(shards),
         "plain_digests": plain_digests,
         "gcp": _gcp_metadata(args.metadata_timeout),
@@ -320,11 +321,11 @@ def _rank0_verify_and_report(args, store, store_label, anchor, job_key, world,
                  tuple("att" for _ in range(world)), anchor, store)
     expected = {}
     for g in gathered:
-        for k, dg in enumerate(g["plain_digests"]):
-            expected[g["index_base"] + k] = dg
-    got = [hashlib.sha256(p).hexdigest() for p in rs.shards]
-    recover_matches = (len(got) == len(expected)
-                       and all(got[i] == expected[i] for i in range(len(got))))
+        for index, digest in zip(g["shard_indices"], g["plain_digests"]):
+            expected[index] = digest
+    got = {index: hashlib.sha256(plain).hexdigest()
+           for index, plain in zip(sorted(expected), rs.shards)}
+    recover_matches = got == expected
 
     instance_ids = [g["gcp"].get("instance_name") or g["gcp"].get("instance_id")
                     for g in gathered]

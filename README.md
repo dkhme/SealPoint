@@ -1,6 +1,6 @@
 # SealPoint
 
-SealPoint is a rollback-fresh checkpointing and recovery mechanism for
+SealPoint is an anchored checkpointing and recovery mechanism for
 confidential sharded training on preemptible cloud GPUs. It extends PyTorch
 Distributed Checkpoint, seals rank-local objects with AES-256-GCM-SIV, binds the
 declared object set in a Merkle-rooted manifest, and anchors the manifest digest
@@ -8,28 +8,27 @@ in a Confidential Consortium Framework (CCF) service.
 
 This public repository is the **code release** associated with the Paper A
 manuscript, *SealPoint: a single-service anchored recovery protocol for
-confidential sharded training*, targeted to *Discover Computing*. The manuscript
-and its LaTeX source are supplied privately through the journal submission
-system.
+confidential sharded training*, targeted to *Discover Computing*.
 
 ## Implemented scope
 
 The repository implements:
 
-- two-phase rank-local sealing and commit;
-- single-service anchored recovery with exact-receipt and authenticated-history
-  checks;
+- a two-phase single-rank DCP save wrapper and a separate multi-rank fragment
+  adapter that produces one global manifest (not yet one save entry point);
+- rank-0-coordinated recovery with one admission and per-rank exact-receipt and
+  authenticated-history checks, including collective refusal when one rank
+  rejects the receipt identity;
 - CCF and local anchor adapters;
 - local and Cloud Storage object stores;
 - a fail-closed comparator for divergent service heads;
 - tests, measurement harnesses, and Google Cloud provisioning/deployment scripts.
 
-The release does **not** implement a composed end-to-end multi-rank recovery
-lifecycle. Attestation-gated key release is a target deployment requirement; the
-measured integration used IAM. The comparator refuses divergent heads but does
-not establish a canonical head after disagreement. Freshness remains relative to
-append-only authenticated anchor history, so consistent rollback of the trusted
-service state is outside the realised guarantee.
+Attestation-gated key release is a target deployment requirement; the measured
+integration used IAM. The comparator refuses divergent heads but does not
+establish a canonical head after disagreement. Freshness remains relative to
+append-only, writer-authorised anchor history, so consistent rollback of the
+trusted service state is outside the realised guarantee.
 
 ## Install and test
 
@@ -60,17 +59,11 @@ and service values.
 |---|---|
 | `sealpoint/` | checkpoint pipeline, crypto, manifest, storage, anchor, recovery, and tests |
 | `ccf_app/` | CCF application for commit and admission records |
-| `scripts/provision/` | anonymized Google Cloud provisioning and experiment drivers |
+| `scripts/provision/` | anonymised Google Cloud provisioning and experiment drivers |
 | `scripts/` | measurement and analysis code |
 | `docs/CLOUD_RUNBOOK.md` | cloud deployment notes |
 
-## Release and data policy
+## License
 
-This public repository contains code and anonymized provisioning/deployment
-scripts only. Experimental logs, result JSON, packet captures, derived result
-artifacts, and the internal claim-to-evidence index are retained privately and
-are not part of the public release. Consequently, a checkout can inspect and run
-the implementation and harnesses, but cannot reconstruct the paper's reported
-tables without rerunning the corresponding experiments.
-
-The code is available under the MIT License.
+The implementation, tests, measurement harnesses, and anonymised Google Cloud
+provisioning and deployment scripts are available under the MIT License.

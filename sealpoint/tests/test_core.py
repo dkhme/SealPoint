@@ -16,10 +16,9 @@ code path. Test classes are grouped by the security goal of
   TestG3G4Anchor               G3/G4, append-only ledger, receipts, prefixes
   TestAlgorithm2HonestPath     Algorithm 2 (sections/05_design_recovery.tex)
   TestG2RecoveryRefusals       G2 integrity/set-completeness refusals
-  TestG3FourCaseAnalysis       the four-case rollback argument of §6.3,
-                               case by case, including the case the
-                               implementation does NOT currently enforce
-                               (marked xfail, see the class docstring)
+  TestG3FiveCaseAnalysis       the five-case rollback argument of §6.3;
+                               cases (i)--(iv) are mechanised here and case
+                               (v) is the disclosed writer-authority premise
 
 The companion ``smoke_test.py`` is the API reference for building
 environments; it stays as-is and is not imported here.
@@ -703,6 +702,17 @@ class TestAlgorithm2HonestPath:
 
 class TestG2RecoveryRefusals:
 
+    def test_refuses_an_empty_receipt_proven_history(self, committed_env):
+        env, _ = committed_env
+
+        class EmptyPrefixAnchor(LocalFileAnchor):
+            def proven_prefix(self, receipt):
+                return []
+
+        anchor = EmptyPrefixAnchor(env.ledger_path, PINNED_IDENTITY)
+        with pytest.raises(RollbackRefused, match="empty history"):
+            recover(K_J, JOB, ("w0",), ("att0",), anchor, env.store)
+
     def test_refuses_when_no_commit_is_anchored(self, env):
         with pytest.raises(RollbackRefused, match="no anchored commit"):
             env.admit()
@@ -832,17 +842,18 @@ class TestG2RecoveryRefusals:
 
 
 # ==========================================================================
-# G3 -- the four-case rollback analysis of sections/06_security_analysis.tex
+# G3 -- the five-case rollback analysis of sections/A_06_security_analysis.tex
 # ==========================================================================
 
-class TestG3FourCaseAnalysis:
-    """§6.3: "An adversary seeking acceptance of an older checkpoint must
-    accomplish one of four things."
+class TestG3FiveCaseAnalysis:
+    """§6.3: an adversary seeking acceptance of an older checkpoint must
+    accomplish one of five things.
 
       (i)   exhibit an older manifest with the same digest
       (ii)  pass off a stale ledger view as current
       (iii) redirect the group to a cloned ledger whose head is old
       (iv)  fork the true ledger
+      (v)   append a fresh record naming an old genuine manifest
 
     Case (i) is tested as its computational analogue: the implementation
     refuses any manifest whose bytes do not hash to the anchored digest, so
@@ -854,6 +865,10 @@ class TestG3FourCaseAnalysis:
     Case (iv) is an assumption (append-only ledger), not a mechanism; the
     only mechanised part is that rewriting history invalidates outstanding
     receipts, which is what the test double can show.
+
+    Case (v) is excluded only under the paper's explicit job-authorised-writer
+    premise. The CCF application does not yet enforce that role, so this suite
+    does not misrepresent it as a tested refusal.
     """
 
     # -- case (i) -----------------------------------------------------------

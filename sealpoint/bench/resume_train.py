@@ -54,7 +54,7 @@ from .fsdp_overhead import (  # noqa: F401
     _step, _wrap_fsdp, PRESETS, bench_job_key,
 )
 from ..crypto import Sealer
-from ..storage import load_sealed, save_sealed
+from ..storage import load_sealed, load_sealed_group, save_sealed
 
 
 def _seeded_batch(batch: int, seq: int, vocab: int, device: str, seed: int):
@@ -295,9 +295,20 @@ def main() -> int:
                                 INIT_SEED + 777)
     sd = _state_dict(rec_model, rec_opt)
     t0 = time.perf_counter()
-    recovered = load_sealed(sd, job_key, args.job_id, membership=(),
-                            attestation_digests=(), anchor=anchor, store=store,
-                            staging_root=args.staging_root)
+    if world > 1:
+        membership = tuple(f"rank{r}" for r in range(world))
+        # The drill does not claim attestation.  These stable placeholders are
+        # proposal inputs only; the paper already scopes this path accordingly.
+        evidence = tuple("unattested" for _ in range(world))
+        recovered = load_sealed_group(
+            sd, job_key, args.job_id, membership=membership,
+            attestation_digests=evidence, anchor=anchor, store=store,
+            staging_root=args.staging_root)
+    else:
+        recovered = load_sealed(
+            sd, job_key, args.job_id, membership=(),
+            attestation_digests=(), anchor=anchor, store=store,
+            staging_root=args.staging_root)
     recover_s = time.perf_counter() - t0
     from torch.distributed.checkpoint.state_dict import set_state_dict
     set_state_dict(rec_model, rec_opt, model_state_dict=sd["model"],

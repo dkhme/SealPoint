@@ -108,7 +108,7 @@ def commit(sealer: Sealer, store: ObjectStore, anchor: Anchor,
 # appends once per call. Across two ranks that would give one anchor append
 # per rank, i.e. 2N ledger records for N global commits, which destroys the
 # atomic single-commit-point of Algorithm 1. The functions below let each rank
-# seal ONLY its own shards, at a DISJOINT global shard-index range so the
+# seal ONLY its own shards, at DISJOINT rank-aware global shard indices so the
 # (step, shard_index) nonce never repeats under the shared incarnation key,
 # and let rank 0 aggregate every rank's fragment into ONE manifest carrying a
 # Merkle root over the whole set, with EXACTLY ONE anchor append.
@@ -122,14 +122,16 @@ def commit(sealer: Sealer, store: ObjectStore, anchor: Anchor,
 
 def seal_fragment(sealer: Sealer, store: ObjectStore, step: int,
                   shards: list[bytes], index_base: int = 0) -> list[ShardEntry]:
-    """Seal and upload one rank's shards at GLOBAL indices
+    """Legacy raw-fragment helper using a caller-supplied index range.
+
+    Seal and upload one rank's shards at GLOBAL indices
     ``[index_base, index_base + len(shards))``.
 
-    ``index_base`` is what keeps two ranks that share one incarnation key
-    from colliding on a ``(step, shard_index)`` nonce: rank r is handed the
-    range ``[r*S, (r+1)*S)`` so every global index is used at most once per
-    step. Sealing is serial here on purpose; per-rank sealing throughput is
-    the single-rank RQ1 measurement (bench/cloud_commit.py), not this path.
+    This compatibility helper cannot prove that separate callers chose disjoint
+    ranges. Multi-rank callers must use ``seal_rank_fragment`` or
+    ``commit_global``, which derive collision-free indices inside the pipeline.
+    Sealing is serial here on purpose; per-rank sealing throughput is the
+    single-rank RQ1 measurement (bench/cloud_commit.py), not this path.
     """
     if index_base < 0:
         raise ValueError("index_base must be non-negative")
@@ -141,6 +143,45 @@ def seal_fragment(sealer: Sealer, store: ObjectStore, step: int,
         store.put(name, c)
         entries.append(ShardEntry(name=name, index=gidx, size=len(c),
                                   digest_hex=shard_digest(c).hex()))
+    return entries
+
+
+_MAX_SHARD_INDEX = (1 << 32) - 1
+
+
+def rank_shard_index(rank: int, world_size: int, local_index: int) -> int:
+    """Injectively encode ``(rank, local_index)`` in the existing 32-bit index.
+
+    Interleaving ranks removes the old fixed-stride assumption: ranks may emit
+    unequal, data-dependent shard counts without colliding, while existing
+    manifests remain readable because the wire field is still ``shard_index``.
+    """
+    if world_size < 1:
+        raise ValueError("world_size must be positive")
+    if rank < 0 or rank >= world_size:
+        raise ValueError("rank must be in [0, world_size)")
+    if local_index < 0:
+        raise ValueError("local_index must be non-negative")
+    index = local_index * world_size + rank
+    if index > _MAX_SHARD_INDEX:
+        raise ValueError("rank-aware shard index exceeds the 32-bit nonce field")
+    return index
+
+
+def seal_rank_fragment(sealer: Sealer, store: ObjectStore, step: int,
+                       shards: list[bytes], *, rank: int,
+                       world_size: int) -> list[ShardEntry]:
+    """Seal one rank using collision-free indices derived inside the pipeline."""
+    entries: list[ShardEntry] = []
+    for local_i, shard in enumerate(shards):
+        global_i = rank_shard_index(rank, world_size, local_i)
+        ciphertext = sealer.seal(step, global_i, shard)
+        name = _shard_object_name(
+            sealer.job_id, sealer.incarnation, step, global_i)
+        store.put(name, ciphertext)
+        entries.append(ShardEntry(
+            name=name, index=global_i, size=len(ciphertext),
+            digest_hex=shard_digest(ciphertext).hex()))
     return entries
 
 
@@ -197,7 +238,7 @@ def aggregate_and_commit(store: ObjectStore, anchor: Anchor, *, job_id: str,
         raise ValueError(
             "duplicate global shard index in the aggregated set: a "
             "(step, shard_index) nonce would repeat under the shared "
-            "incarnation key. Assign each rank a disjoint index_base.")
+            "incarnation key. Use the rank-aware shard-index mapping.")
     ordered = tuple(sorted(entries, key=lambda e: e.index))
     m = Manifest(job_id=job_id, epoch=epoch, step=step,
                  seal_incarnation=seal_incarnation, shards=ordered,
@@ -214,19 +255,24 @@ def aggregate_and_commit(store: ObjectStore, anchor: Anchor, *, job_id: str,
 
 def commit_global(sealer: Sealer, store: ObjectStore, anchor: Anchor, *,
                   step: int, shards: list[bytes], rank: int, world_size: int,
-                  index_base: int, layout: dict | None = None,
+                  index_base: int | None = None, layout: dict | None = None,
                   barrier=lambda: None) -> CommitResult | None:
     """One global commit across ``world_size`` ranks.
 
-    Every rank seals its own ``shards`` at ``[index_base, index_base+len)``
-    and publishes its fragment; a liveness ``barrier`` then lets rank 0
+    Every rank seals its own ``shards`` at indices derived injectively from
+    ``(rank, world_size, local_index)`` and publishes its fragment; a liveness
+    ``barrier`` then lets rank 0
     aggregate all fragments into ONE manifest and append ONCE. Returns the
     CommitResult on rank 0 and None on every other rank, for only rank 0
     holds the commit point. ``barrier`` is ``dist.barrier`` in the two-VM
     driver and a no-op when a single-process caller has already published
     every rank's fragment.
     """
-    entries = seal_fragment(sealer, store, step, shards, index_base=index_base)
+    # ``index_base`` remains an accepted keyword for source compatibility with
+    # older callers, but is deliberately ignored.  Computing indices here is
+    # what removes the unsafe caller-selected fixed stride.
+    entries = seal_rank_fragment(sealer, store, step, shards, rank=rank,
+                                 world_size=world_size)
     publish_fragment(store, sealer.job_id, step, rank, entries)
     barrier()
     result: CommitResult | None = None

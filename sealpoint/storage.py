@@ -66,14 +66,10 @@ Two properties here are load-bearing:
   where a silent corruption would hide, so the recorded length is
   re-checked against the concatenation actually built, per file.
 
-One caveat for the multi-rank fragment path
-(``pipeline.seal_fragment``): a rank's shard COUNT is now data dependent,
-so an ``index_base`` computed as ``rank * shards_per_rank`` is disjoint
-only if that stride bounds the worst case. The duplicate-index refusal in
-``aggregate_and_commit`` detects a collision, but it detects it after the
-sealing that caused it, so choosing the stride remains the caller's
-responsibility. Every current caller of that path passes synthetic shards
-of a known fixed count.
+The multi-rank fragment path derives each global shard index injectively from
+``(rank, world_size, local_index)``. The derivation is internal to the commit
+pipeline, so data-dependent and unequal per-rank shard counts cannot make two
+ranks reuse a ``(step, shard_index)`` nonce.
 
 torch is imported lazily inside the functions that need it, so that
 crypto/manifest/anchor/recovery -- and their tests -- remain importable
@@ -89,7 +85,7 @@ from dataclasses import dataclass
 from .anchor import Anchor
 from .crypto import AEAD_MAX_SHARD_BYTES, Sealer
 from .pipeline import CommitResult, commit
-from .recovery import RecoveredState, recover
+from .recovery import RecoveredState, recover, recover_group
 from .store import ObjectStore
 
 # Largest plaintext put into one shard. Deliberately well below
@@ -418,14 +414,47 @@ def load_sealed(state_dict: dict, job_key: bytes, job_id: str,
     staging if the anchored-freshness or integrity checks fail --
     SealPoint never degrades to loading unanchored state.
     """
-    import torch.distributed.checkpoint as dcp  # lazy: see module docstring
-
     # Algorithm 2 in full. Raises RollbackRefused on any refusal case.
     recovered = recover(job_key, job_id, membership, attestation_digests,
                         anchor, store)
 
+    return _load_recovered(state_dict, job_id, recovered,
+                           staging_root=staging_root,
+                           keep_staging=keep_staging)
+
+
+def _restore_stage(root: str, job_id: str, incarnation: int,
+                   rank: int | None = None) -> str:
+    """Rank-specific restore path for a shared-host distributed recovery."""
+    name = f"{job_id}-restore-i{incarnation}"
+    if rank is not None:
+        name = f"{name}-rank{rank}"
+    return os.path.join(root, name)
+
+
+def _load_recovered(state_dict: dict, job_id: str,
+                    recovered: RecoveredState, *,
+                    staging_root: str | None,
+                    keep_staging: bool,
+                    rank: int | None = None) -> RecoveredState:
+    import torch.distributed.checkpoint as dcp  # lazy: see module docstring
+
+    stage = _prepare_recovered(job_id, recovered,
+                               staging_root=staging_root, rank=rank)
+    try:
+        dcp.load(state_dict, storage_reader=dcp.FileSystemReader(stage))
+        return recovered
+    finally:
+        if not keep_staging and os.path.exists(stage):
+            shutil.rmtree(stage, ignore_errors=True)
+
+
+def _prepare_recovered(job_id: str, recovered: RecoveredState, *,
+                       staging_root: str | None,
+                       rank: int | None = None) -> str:
+    """Reconstruct DCP files but do not enter the DCP collective."""
     root = _staging_root(staging_root)
-    stage = os.path.join(root, f"{job_id}-restore-i{recovered.incarnation}")
+    stage = _restore_stage(root, job_id, recovered.incarnation, rank)
     if os.path.exists(stage):
         shutil.rmtree(stage)
     os.makedirs(stage, exist_ok=True)
@@ -449,8 +478,63 @@ def load_sealed(state_dict: dict, job_key: bytes, job_id: str,
         _restore_files(stage, recovered.shards, plan,
                        recovered.layout.get("chunk_bytes"))
 
-        # DCP re-shards at load time onto whatever world size we now have.
-        dcp.load(state_dict, storage_reader=dcp.FileSystemReader(stage))
+        return stage
+    except Exception:
+        if os.path.exists(stage):
+            shutil.rmtree(stage, ignore_errors=True)
+        raise
+
+
+def load_sealed_group(state_dict: dict, job_key: bytes, job_id: str,
+                      membership: tuple[str, ...],
+                      attestation_digests: tuple[str, ...],
+                      anchor: Anchor, store: ObjectStore, *,
+                      staging_root: str | None = None,
+                      keep_staging: bool = False,
+                      process_group=None) -> RecoveredState:
+    """Collective DCP recovery with one rank-0 admission for the group.
+
+    ``recover_group`` converges every rank on one receipt-bearing decision and
+    on a unanimous verification result before this function writes plaintext or
+    enters DCP load.  Rank-specific staging paths prevent same-host ranks from
+    deleting or overwriting one another's reconstructed checkpoint files.
+    """
+    import torch.distributed as dist  # lazy: see module docstring
+
+    import torch.distributed.checkpoint as dcp  # lazy: see module docstring
+
+    recovered = recover_group(
+        job_key, job_id, membership, attestation_digests, anchor, store,
+        process_group=process_group)
+    rank = dist.get_rank(process_group)
+    world = dist.get_world_size(process_group)
+    stage = None
+    try:
+        stage = _prepare_recovered(job_id, recovered,
+                                   staging_root=staging_root, rank=rank)
+        status = {"ok": True, "rank": rank}
+    except Exception as exc:
+        status = {"ok": False, "rank": rank,
+                  "error": f"{type(exc).__name__}: {exc}"}
+
+    statuses: list[object] = [None] * world
+    dist.all_gather_object(statuses, status, group=process_group)
+    failures = sorted((s for s in statuses if not s.get("ok")),
+                      key=lambda s: s["rank"])
+    if failures:
+        if stage and os.path.exists(stage):
+            shutil.rmtree(stage, ignore_errors=True)
+        first = failures[0]
+        from .recovery import RollbackRefused
+        raise RollbackRefused(
+            f"group recovery staging refused at rank {first['rank']}: "
+            f"{first['error']}")
+
+    assert stage is not None
+    try:
+        # No rank enters DCP until every rank reconstructed and checked staging.
+        dcp.load(state_dict, storage_reader=dcp.FileSystemReader(stage),
+                 process_group=process_group)
         return recovered
     finally:
         if not keep_staging and os.path.exists(stage):

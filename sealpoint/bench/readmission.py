@@ -85,10 +85,10 @@ def readmission_drill(job_key: bytes, job_id: str, anchor: Anchor,
     sealer = Sealer(job_key, job_id, epoch=base_epoch, incarnation=0)
     entries = []
     for r in range(world):
-        entries += pipeline.seal_fragment(
+        entries += pipeline.seal_rank_fragment(
             sealer, store, step, _shards(f"init-r{r}", shards_per_rank,
                                          shard_bytes),
-            index_base=r * shards_per_rank)
+            rank=r, world_size=world)
     res = pipeline.aggregate_and_commit(
         store, anchor, job_id=job_id, epoch=base_epoch, step=step,
         seal_incarnation=0,
@@ -115,10 +115,10 @@ def readmission_drill(job_key: bytes, job_id: str, anchor: Anchor,
     step2 = step + 1
     entries2 = []
     for r in range(world):
-        entries2 += pipeline.seal_fragment(
+        entries2 += pipeline.seal_rank_fragment(
             rs.new_sealer, store, step2,
             _shards(f"resume-r{r}", shards_per_rank, shard_bytes),
-            index_base=r * shards_per_rank)
+            rank=r, world_size=world)
     t1 = time.perf_counter()
     res2 = pipeline.aggregate_and_commit(
         store, anchor, job_id=job_id, epoch=rs.new_epoch, step=step2,

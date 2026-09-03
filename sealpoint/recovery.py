@@ -25,7 +25,7 @@ import hashlib
 import secrets
 from dataclasses import dataclass
 
-from .anchor import AdmissionRecord, Anchor, latest_commit, latest_epoch
+from .anchor import AdmissionRecord, Anchor, Receipt, latest_commit, latest_epoch
 from .crypto import Sealer
 from .manifest import Manifest, ShardEntry, merkle_root
 from .sealpool import SealPool
@@ -55,6 +55,25 @@ class RecoveredState:
     layout: dict
 
 
+@dataclass(frozen=True)
+class RecoveryDecision:
+    """Receipt-bearing recovery cut selected by the admission coordinator.
+
+    The decision is safe to broadcast because every rank re-verifies ``receipt``
+    against its own pinned anchor view and recomputes every other field from the
+    receipt-proven prefix before accepting it.  Rank 0 coordinates the single
+    append; it is not a new freshness authority.
+    """
+
+    admission: AdmissionRecord
+    receipt: Receipt
+    manifest_digest_hex: str
+    step: int
+    seal_epoch: int
+    new_epoch: int
+    incarnation: int
+
+
 def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
             attestation_digests: tuple[str, ...], anchor: Anchor,
             store: ObjectStore, *,
@@ -70,6 +89,24 @@ def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
     forces the serial path, which exists so the two can be measured
     against each other rather than only projected.
     """
+    decision, manifest = _admit_and_select(
+        job_id, membership, attestation_digests, anchor, store)
+    return _materialize_decision(job_key, job_id, decision, manifest, store,
+                                 unseal_workers)
+
+
+def admit_and_select(job_id: str, membership: tuple[str, ...],
+                     attestation_digests: tuple[str, ...], anchor: Anchor,
+                     store: ObjectStore) -> RecoveryDecision:
+    """Append one admission and return its independently verifiable decision."""
+    decision, _manifest = _admit_and_select(
+        job_id, membership, attestation_digests, anchor, store)
+    return decision
+
+
+def _admit_and_select(job_id: str, membership: tuple[str, ...],
+                      attestation_digests: tuple[str, ...], anchor: Anchor,
+                      store: ObjectStore) -> tuple[RecoveryDecision, Manifest]:
     # A <- (J, W, attestation digests); (n, rho) <- LedgerAppend(A)
     #
     # The admission record carries the epoch it opens. We compute that
@@ -90,12 +127,24 @@ def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
                              epoch=pre_read + 1, challenge=challenge)
     n_receipt = anchor.append(record)
 
+    return _derive_decision(record, n_receipt, anchor, store)
+
+
+def _derive_decision(record: AdmissionRecord, n_receipt: Receipt,
+                     anchor: Anchor,
+                     store: ObjectStore) -> tuple[RecoveryDecision, Manifest]:
+    """Verify a receipt/prefix and derive the unique recovery cut it proves."""
+
     # "if rho does not verify against the pinned service identity: refuse"
     if not anchor.verify_receipt(n_receipt):
         raise RollbackRefused(
             "receipt failed verification against pinned service identity")
 
     prefix = anchor.proven_prefix(n_receipt)
+    if not prefix:
+        raise RollbackRefused(
+            "receipt proves an empty history rather than this recovery's "
+            "admission")
 
     # The proven prefix must end in EXACTLY the record we just submitted,
     # challenge included -- not merely in "some admission for this job".
@@ -127,7 +176,7 @@ def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
 
     # M <- fetch from object store; if H(M) != d: refuse
     try:
-        raw = store.get(f"{job_id}/manifests/{d_hex}.manifest")
+        raw = store.get(f"{record.job_id}/manifests/{d_hex}.manifest")
     except KeyError:
         raise RollbackRefused("anchored manifest missing from object store")
     if hashlib.sha256(raw).hexdigest() != d_hex:
@@ -136,13 +185,48 @@ def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
         m = Manifest.from_canonical_bytes(raw)
     except ValueError as e:
         raise RollbackRefused(f"manifest internally inconsistent: {e}")
-    if m.job_id != job_id or m.step != step or m.epoch != seal_epoch:
+    if (m.job_id != record.job_id or m.step != step
+            or m.epoch != seal_epoch):
         raise RollbackRefused("manifest fields disagree with commit record")
 
+    decision = RecoveryDecision(
+        admission=record,
+        receipt=n_receipt,
+        manifest_digest_hex=d_hex,
+        step=step,
+        seal_epoch=seal_epoch,
+        new_epoch=new_epoch,
+        incarnation=incarnation,
+    )
+    return decision, m
+
+
+def recover_decision(job_key: bytes, job_id: str, decision: RecoveryDecision,
+                     anchor: Anchor, store: ObjectStore, *,
+                     unseal_workers: int | None = None) -> RecoveredState:
+    """Re-verify and materialize a coordinator's receipt-bearing decision."""
+    derived, manifest = _derive_decision(
+        decision.admission, decision.receipt, anchor, store)
+    if derived != decision:
+        raise RollbackRefused(
+            "broadcast recovery decision disagrees with its receipt-proven "
+            "history")
+    if decision.admission.job_id != job_id:
+        raise RollbackRefused("broadcast recovery decision names another job")
+    return _materialize_decision(job_key, job_id, decision, manifest, store,
+                                 unseal_workers)
+
+
+def _materialize_decision(job_key: bytes, job_id: str,
+                          decision: RecoveryDecision, m: Manifest,
+                          store: ObjectStore,
+                          unseal_workers: int | None) -> RecoveredState:
+    """Fetch, authenticate, and unseal the manifest-selected shard set."""
     # K_iota_seal for UNSEALING (from the verified manifest's coordinates)
     unsealer = Sealer(job_key, job_id, m.epoch, m.seal_incarnation)
     # K_iota for the NEW incarnation's future sealing
-    new_sealer = Sealer(job_key, job_id, new_epoch, incarnation)
+    new_sealer = Sealer(job_key, job_id, decision.new_epoch,
+                        decision.incarnation)
 
     # fetch the sealed shards M names; verify every tag and the root r
     entries = sorted(m.shards, key=lambda s: s.index)
@@ -172,8 +256,93 @@ def recover(job_key: bytes, job_id: str, membership: tuple[str, ...],
     # load via DCP re-sharding at |W| happens in storage.py; here we hand
     # back the verified plaintext shards and the new incarnation's sealer.
     return RecoveredState(shards=plaintexts, step=m.step, old_epoch=m.epoch,
-                          new_epoch=new_epoch, incarnation=incarnation,
+                          new_epoch=decision.new_epoch,
+                          incarnation=decision.incarnation,
                           new_sealer=new_sealer, layout=dict(m.layout))
+
+
+def recover_group(job_key: bytes, job_id: str, membership: tuple[str, ...],
+                  attestation_digests: tuple[str, ...], anchor: Anchor,
+                  store: ObjectStore, *, unseal_workers: int | None = None,
+                  process_group=None) -> RecoveredState:
+    """One rank-0 admission, one verified decision, and collective refusal.
+
+    Every rank must call this function in the same collective order.  Rank 0
+    performs the only append.  All ranks re-verify its receipt-bearing decision,
+    and no rank returns recovered state unless every rank reports success.
+    """
+    import torch.distributed as dist  # lazy: core recovery has no torch dependency
+
+    rank = dist.get_rank(process_group)
+    world = dist.get_world_size(process_group)
+    proposal = (job_id, tuple(membership), tuple(attestation_digests))
+    proposals: list[object] = [None] * world
+    dist.all_gather_object(proposals, proposal, group=process_group)
+
+    envelope: dict | None = None
+    if rank == 0:
+        try:
+            if len(membership) != world:
+                raise RollbackRefused(
+                    f"membership has {len(membership)} entries for world size "
+                    f"{world}")
+            if len(attestation_digests) != world:
+                raise RollbackRefused(
+                    "attestation-digest count does not match world size")
+            if any(p != proposals[0] for p in proposals[1:]):
+                raise RollbackRefused(
+                    "ranks proposed different recovery membership or evidence")
+            envelope = {
+                "ok": True,
+                "decision": admit_and_select(
+                    job_id, membership, attestation_digests, anchor, store),
+            }
+        except Exception as exc:  # every rank must reach the broadcast
+            envelope = {
+                "ok": False,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
+
+    box = [envelope]
+    dist.broadcast_object_list(box, src=0, group=process_group)
+    envelope = box[0]
+    if not envelope or not envelope.get("ok"):
+        reason = (envelope or {}).get("error", "coordinator returned no decision")
+        raise RollbackRefused(f"group recovery refused: {reason}")
+
+    recovered: RecoveredState | None = None
+    local_status: dict
+    try:
+        decision = envelope["decision"]
+        if decision.admission.to_obj() != {
+                "type": "admission", "job_id": job_id,
+                "membership": list(membership),
+                "attestation_digests": list(attestation_digests),
+                "epoch": decision.admission.epoch,
+                "challenge": decision.admission.challenge}:
+            raise RollbackRefused(
+                "broadcast admission disagrees with this rank's proposal")
+        recovered = recover_decision(
+            job_key, job_id, decision, anchor, store,
+            unseal_workers=unseal_workers)
+        local_status = {"ok": True, "rank": rank}
+    except Exception as exc:  # converge before any caller enters DCP load
+        local_status = {
+            "ok": False,
+            "rank": rank,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+    statuses: list[object] = [None] * world
+    dist.all_gather_object(statuses, local_status, group=process_group)
+    failures = sorted((s for s in statuses if not s.get("ok")),
+                      key=lambda s: s["rank"])
+    if failures:
+        first = failures[0]
+        raise RollbackRefused(
+            f"group recovery refused at rank {first['rank']}: {first['error']}")
+    assert recovered is not None
+    return recovered
 
 
 def _unseal_all(unsealer: Sealer, job_key: bytes, step: int,
